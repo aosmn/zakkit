@@ -1,4 +1,6 @@
-# ZaKalculator — Progress Summary
+# Zakkit (زكّيت) — Progress Summary
+
+_Formerly ZaKalculator; renamed before the first public release (2026-12-05)._
 
 _Last updated: 2026-12-05, at commit `177288d`. This file doubles as the handoff for new sessions._
 
@@ -183,12 +185,14 @@ AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@za
 ---
 
 ## Release Prep
-- App name **ZaKalculator**, version `1.0.2`
-- Android package `com.zakalculator.app`, `versionCode: 5`
-- Web PWA metadata configured
-- `eas.json`: development / preview / production build profiles
-- Privacy policy for the Play Store: `public/privacy-policy.html`
-- Play Store listing text (EN + AR): `docs/Zakalculator.md`
+- App name **Zakkit**; Arabic phones show **زكّيت** under the icon (`locales` in `app.json` → `languages/ar.json`)
+- Version `1.1.0`; Android package `com.aosmn.zakkit` (new Play Console entry; the old `com.zakalculator.app` entry is being retired)
+- Version codes are managed by EAS (`cli.appVersionSource: "remote"`); `versionCode` in `app.json` is ignored
+- EAS slug stays `zakalculator` so the EAS project link keeps working
+- `eas.json`: development / preview / production build profiles; first upload to the new Play Console app must be manual
+- Web: every push to `main` builds the web app and publishes it with GitHub Pages (`.github/workflows/deploy.yml`) at **https://zakkit.aosmn.com** (CNAME `zakkit` → `aosmn.github.io` in GoDaddy DNS)
+- Privacy policy: `public/privacy-policy.html`, served at https://zakkit.aosmn.com/privacy-policy
+- Play Store listing text, titles and release notes (EN + AR): `docs/Zakkit.md`
 
 ---
 

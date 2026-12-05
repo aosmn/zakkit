@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ZaKalculator",
+    "name": "Zakkit",
     "slug": "zakalculator",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "zakalculator",
+    "scheme": "zakkit",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -14,7 +14,7 @@
       "backgroundColor": "#EEEAD2"
     },
     "android": {
-      "package": "com.zakalculator.app",
+      "package": "com.aosmn.zakkit",
       "versionCode": 5,
       "supportsTablet": false,
       "adaptiveIcon": {
@@ -28,9 +28,9 @@
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png",
-      "name": "ZaKalculator",
-      "shortName": "ZaKalculator",
-      "description": "Calculate and track your annual Zakah obligations"
+      "name": "Zakkit",
+      "shortName": "Zakkit",
+      "description": "Calculate and track your zakah, year by year"
     },
     "plugins": [
       "expo-router",
@@ -38,8 +38,7 @@
       "expo-document-picker"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/zakalculator"
+      "typedRoutes": true
     },
     "extra": {
       "router": {},
@@ -47,6 +46,9 @@
         "projectId": "f36ff4f2-f0d0-4f40-af75-5daea5bfa0a6"
       }
     },
-    "owner": "aosmn"
+    "owner": "aosmn",
+    "locales": {
+      "ar": "./languages/ar.json"
+    }
   }
 }

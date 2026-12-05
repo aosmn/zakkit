@@ -76,7 +76,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
   async function handleExport() {
     try {
       const json = JSON.stringify(state, null, 2);
-      const fileName = `zakalculator-backup-${todayString()}.json`;
+      const fileName = `zakkit-backup-${todayString()}.json`;
       if (Platform.OS === "web") {
         const blob = new Blob([json], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -115,7 +115,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
         await Sharing.shareAsync(path, {
           mimeType: "application/json",
           UTI: "public.json",
-          dialogTitle: "Export ZaKalculator backup",
+          dialogTitle: "Export Zakkit backup",
         });
         showBackupStatus("success", t("backupExported"));
       } else {

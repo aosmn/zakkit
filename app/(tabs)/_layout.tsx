@@ -59,7 +59,7 @@ function HeaderTitle({ color }: { color: string }) {
         </View>
       )}
       <Text style={[headerStyles.text, { color }]}>
-        {lang === "ar" ? "حاسبة الزكاة" : "ZaKalculator"}
+        {lang === "ar" ? "زكّيت" : "Zakkit"}
       </Text>
     </View>
   );

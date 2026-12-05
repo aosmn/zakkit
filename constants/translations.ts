@@ -186,7 +186,7 @@ export const en = {
   exportFailed: "Could not save backup. Please try again.",
   invalidBackup: "Invalid backup file.",
   couldNotRead:
-    "Could not read file. Make sure it is a valid ZaKalculator backup.",
+    "Could not read file. Make sure it is a valid Zakkit backup.",
   importSuccess: "Data restored successfully.",
 
   // Currency names
@@ -217,7 +217,7 @@ export const en = {
   currencyLKR: "Sri Lankan Rupee",
 
   // Intro / onboarding
-  introWelcome: "Welcome to ZaKalculator",
+  introWelcome: "Welcome to Zakkit",
   introTagline: "The simplest way to calculate and track your Zakah.",
   introGetStarted: "Get Started",
   introFeature1Title: "Accurate Zakah Calculation",
@@ -428,11 +428,11 @@ export const ar: typeof en = {
   exportFailed: "تعذّر حفظ النسخة الاحتياطية. حاول مرة أخرى.",
   invalidBackup: "ملف النسخة الاحتياطية غير صالح.",
   couldNotRead:
-    "تعذّر قراءة الملف. تأكد من أنه نسخة احتياطية صالحة من زاكالكيولاتور.",
+    "تعذّر قراءة الملف. تأكد من أنه نسخة احتياطية صالحة من زكّيت.",
   importSuccess: "تمت استعادة البيانات بنجاح.",
 
   // Intro
-  introWelcome: "مرحباً بك في زاكالكيولاتور",
+  introWelcome: "مرحباً بك في زكّيت",
   introTagline: "أسهل طريقة لحساب زكاتك وتتبعها.",
   introGetStarted: "ابدأ الآن",
   introFeature1Title: "حساب دقيق للزكاة",
