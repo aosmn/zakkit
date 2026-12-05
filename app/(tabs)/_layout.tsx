@@ -102,7 +102,7 @@ function CustomTabBar({ state, descriptors, navigation }: TabBarProps) {
     default: isDark ? "rgb(10, 18, 35)" : "rgb(255, 255, 255)",
   });
 
-  const HIDDEN_TABS = new Set(["prices", "zakah"]);
+  const HIDDEN_TABS = new Set(["prices"]);
 
   const tabItems = state.routes
     .filter((route: any) => !HIDDEN_TABS.has(route.name))
@@ -324,9 +324,8 @@ export default function TabLayout() {
             ),
           }}
         />
-        {/* Keep prices and zakah registered but off the tab bar */}
+        {/* Keep prices registered but off the tab bar */}
         <Tabs.Screen name="prices" options={{ href: null }} />
-        <Tabs.Screen name="zakah" options={{ href: null }} />
       </Tabs>
 
       <OptionsSheet

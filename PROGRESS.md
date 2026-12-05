@@ -31,9 +31,8 @@ Custom tab bar (`CustomTabBar`) with three visible tabs:
 | Zakah | `overview.tsx` | `SummaryCard` + `ZakahBreakdownCard` |
 | Payments | `payments.tsx` | Completed and pending payments |
 
-Hidden routes (`href: null`):
+Hidden route (`href: null`):
 - `prices.tsx`: renders `PriceSettings`; reached from the options menu or the `PricesCallout` on the Assets tab
-- `zakah.tsx`: same content as `overview.tsx`; looks like a leftover from the tab rename
 
 ### Header
 Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, and a menu (bars) icon that opens `OptionsSheet`.
@@ -94,7 +93,7 @@ Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, a
 ## UI & Theming
 
 ### Look
-- **Fonts**: Inter (400–800) via `@expo-google-fonts/inter`, names in `constants/Typography.ts` (`F.regular`, `F.bold`, …)
+- **Fonts**: Inter (400–800) via `@expo-google-fonts/inter`, loaded in `app/_layout.tsx` and referenced by name (e.g. `Inter_600SemiBold`)
 - **Colors** (`constants/Colors.ts`): Tailwind-like grays/slates with teal tint
   - Light: background `#F9FAFB`, card `#FFFFFF`, text `#111827`, tint `#2DAEBF`
   - Dark: background `#0F172A`, card `#1E293B`, text `#F1F5F9`, tint `#3EC6D8`
@@ -167,9 +166,6 @@ AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@za
 - `components/assets/`: `AddCurrencyModal`, `AddMetalModal`, `CurrencyItem`, `GoldSilverItem`, `PriceSettings`
 - `components/payments/`: `AddPaymentModal`, `PaymentItem`
 - `components/summary/`: `SummaryCard`, `ZakahBreakdownCard`
-
-### Unused (candidates for removal)
-`components/shared/DataManagement.tsx` (replaced by `OptionsSheet`), `components/shared/SectionSeparator.tsx`, `components/summary/NisabCard.tsx` (folded into `SummaryCard`), and the hidden `app/(tabs)/zakah.tsx` route.
 
 ---
 

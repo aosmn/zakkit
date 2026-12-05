@@ -59,7 +59,7 @@ export const en = {
   noSilverAdded: "No silver holdings added yet.",
   allAssetsIn: "All assets in {{currency}}",
 
-  // Zakah screen (NisabCard, ZakahBreakdownCard, SummaryCard)
+  // Zakah screen (ZakahBreakdownCard, SummaryCard)
   nisabThreshold: "Nisab Threshold",
   aboveNisab: "Above Nisab",
   belowNisab: "Below Nisab",
@@ -169,7 +169,7 @@ export const en = {
   searchCurrencies: "Search...",
   noCurrenciesFound: "No currencies found.",
 
-  // DataManagement
+  // Backup & Restore (OptionsSheet)
   backupRestore: "Backup & Restore",
   backupDesc:
     "Save your data to a file to back it up or transfer it to another device.",
@@ -396,7 +396,7 @@ export const ar: typeof en = {
   searchCurrencies: "بحث...",
   noCurrenciesFound: "لا توجد عملات.",
 
-  // DataManagement
+  // Backup & Restore (OptionsSheet)
   backupRestore: "النسخ الاحتياطي والاستعادة",
   backupDesc: "احفظ بياناتك في ملف لأخذ نسخة احتياطية أو نقلها إلى جهاز آخر.",
   exportBtn: "نسخ احتياطي",
