@@ -26,7 +26,7 @@ function GroupHeader({ label }: { label: string }) {
 }
 
 export default function PaymentsScreen() {
-  const { state, deletePayment, calculation } = useZakah();
+  const { state, deletePayment, calculation, closedYears } = useZakah();
   const { t } = useLanguage();
   const { baseCurrency } = state.priceSettings;
   const bg = useThemeColor({}, "background");
@@ -60,7 +60,7 @@ export default function PaymentsScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={[styles.headerTitle, { color: text }]}>{t("tabPayments")}</Text>
-          <Text style={[styles.headerDesc, { color: muted }]}>{t("paymentsDesc")}</Text>
+          <Text style={[styles.headerDesc, { color: muted }]}>{closedYears.length > 0 ? t("currentYearPayments") : t("paymentsDesc")}</Text>
         </View>
 
         <GradientButton

@@ -39,18 +39,46 @@ export interface ZakahPayment {
   status?: 'pending' | 'completed';
 }
 
+// A finished zakah year. Its figures are frozen at the moment it was closed,
+// so later changes to holdings, prices or rates don't alter it.
+export interface ClosedZakahYear {
+  id: string;
+  name: string;
+  closedAt: string; // ISO date
+  baseCurrency: string;
+  totalWealth: number;
+  nisabValue: number;
+  isAboveNisab: boolean;
+  zakahDue: number;
+  totalPaid: number;
+  overpaid: number; // paid beyond what was due; dropped, not carried forward
+  goldPricePerGram: number;
+  silverPricePerGram: number;
+  breakdown: {
+    currenciesTotal: number;
+    goldTotal: number;
+    silverTotal: number;
+  };
+  payments: ZakahPayment[];
+}
+
 export interface ZakahState {
   currencyHoldings: CurrencyHolding[];
   metalHoldings: MetalHolding[];
   priceSettings: PriceSettings;
   exchangeRates: ExchangeRate[];
+  // Payments for the open zakah year only
   payments: ZakahPayment[];
+  // Optional so older data and backups stay valid
+  closedYears?: ClosedZakahYear[];
 }
 
 export interface PersonalData {
   currencyHoldings: CurrencyHolding[];
   metalHoldings: MetalHolding[];
+  // Payments for the open zakah year only
   payments: ZakahPayment[];
+  closedYears?: ClosedZakahYear[];
 }
 
 export interface Person {

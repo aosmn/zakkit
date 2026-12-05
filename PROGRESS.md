@@ -59,7 +59,18 @@ Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, a
 
 ### Zakah Tab
 - **SummaryCard**: zakah due, total paid, remaining (or "fully paid"), nisab threshold with above/below status
+- **Close zakah year** button + hint below the SummaryCard (see Zakah Years)
 - **ZakahBreakdownCard**: cash & accounts by currency, gold, silver → total wealth and zakah amount
+- **Past years** list (once a year is closed); tap a year to open `ClosedYearSheet`
+
+### Zakah Years
+Each person has one **open** zakah year; every logged payment belongs to it (`PersonalData.payments`). Agreed rules:
+- The year can be closed only when nothing is pending and paid ≥ due (`closeBlocker` in `utils/zakahCalculations.ts`, tolerance 0.005). Below nisab (due 0) can close straight away.
+- `CloseYearModal` asks for a name, prefilled with the current Hijri year via `Intl` Umm al-Qura (`defaultZakahYearName`, falls back to the Gregorian year if the device can't convert), and warns that closing can't be undone. No reopening.
+- Closing freezes a `ClosedZakahYear` snapshot (wealth, breakdown, nisab, prices, due, paid, overpaid, close date) and moves the open payments into it; the new open year starts empty.
+- Overpayment isn't carried forward; it's recorded as `overpaid` and shown on the closed year.
+- Closed years are read-only, stored per person in `PersonalData.closedYears` (optional, so v2 data and old backups stay valid), and included in backup export/import.
+- No due date or reminder yet.
 
 ### Prices Screen (`PriceSettings`)
 - **Base Currency** selector
@@ -68,6 +79,7 @@ Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, a
 
 ### Payments Tab
 - Log payments with amount, currency, optional note, date (native date picker / web `<input type="date">`), and **status** (completed / pending)
+- Shows the open zakah year's payments only (description changes once a year has been closed)
 - Listed in two groups: **Pending Payments** (with pending total) and **Completed Payments** (with total paid)
 - Tap to edit; delete with confirmation; haptic feedback on save
 - Scrollbar hidden on web
@@ -117,7 +129,8 @@ MetalHolding       id, label, type (gold|silver), weightGrams, purity, purityUni
 PriceSettings      goldPricePerGram, silverPricePerGram, baseCurrency, goldPurityPrices (Record<karat, price>)
 ExchangeRate       id, fromCurrency, rate (1 from = rate base)
 ZakahPayment       id, amountBaseCurrency, currency, amountDisplayCurrency, note, paidAt, status? (pending|completed)
-PersonalData       currencyHoldings, metalHoldings, payments
+PersonalData       currencyHoldings, metalHoldings, payments (open year), closedYears?
+ClosedZakahYear    id, name, closedAt, baseCurrency, totalWealth, nisabValue, isAboveNisab, zakahDue, totalPaid, overpaid, gold/silverPricePerGram, breakdown, payments
 Person             id, name, data (PersonalData)
 StoredAppData      version: 2, activePerson, people[], shared { priceSettings, exchangeRates }
 ```
@@ -133,13 +146,13 @@ A payment with no `status` is treated as completed.
 | State | `ZakahContext`: single context, action functions, `useMemo` for calculations |
 | Theme | `ThemeContext`: in-app dark/light toggle, persisted |
 | Language | `LanguageContext`: EN/AR, `t()`, RTL helpers, persisted |
-| Persistence | `utils/storage.ts`: full JSON blob in `@zakah_calculator_v2`; migrates the old `@zakah_calculator_v1` single-person format on load |
+| Persistence | `utils/storage.ts`: full JSON blob in `@zakah_calculator_v2`; migrates the old `@zakah_calculator_v1` single-person format on load. `loadAppData` returns ok / empty / unreadable: unreadable data is copied to `@zakah_calculator_unreadable_<timestamp>` before the app starts fresh, and if storage can't be read at all the app doesn't save that session |
 | Calculations | Pure functions in `utils/zakahCalculations.ts` |
 | Formatting | `utils/formatting.ts`: currency, weight, date, purity |
 | Navigation | Expo Router; `/intro` + tabs |
 | UI | React Native + themed components (`useThemeColor`, `cardShadow`), `expo-linear-gradient`, Feather / FontAwesome icons |
 
-AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@zakah_theme`, `@zakah_language`, `hasSeenIntro`, `@intro_dismissed`.
+AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@zakah_theme`, `@zakah_language`, `hasSeenIntro`, `@intro_dismissed`, `@zakah_calculator_unreadable_*` (copies of unreadable data).
 
 ---
 
@@ -165,7 +178,7 @@ AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@za
 ### Feature components
 - `components/assets/`: `AddCurrencyModal`, `AddMetalModal`, `CurrencyItem`, `GoldSilverItem`, `PriceSettings`
 - `components/payments/`: `AddPaymentModal`, `PaymentItem`
-- `components/summary/`: `SummaryCard`, `ZakahBreakdownCard`
+- `components/summary/`: `SummaryCard`, `ZakahBreakdownCard`, `CloseYearModal`, `ClosedYearSheet`
 
 ---
 

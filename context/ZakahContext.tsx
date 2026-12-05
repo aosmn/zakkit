@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { loadAppData, saveAppData } from '@/utils/storage';
-import { calculateZakah, generateId } from '@/utils/zakahCalculations';
+import { calculateZakah, closeBlocker, CloseBlocker, generateId } from '@/utils/zakahCalculations';
 import {
+  ClosedZakahYear,
   CurrencyHolding,
   ExchangeRate,
   MetalHolding,
@@ -65,6 +66,12 @@ interface ZakahContextValue {
   deletePayment: (id: string) => void;
   importState: (data: ZakahState) => void;
 
+  // Zakah years
+  closedYears: ClosedZakahYear[];
+  // Why the open year can't be closed yet, or null if it can
+  closeYearBlocker: CloseBlocker | null;
+  closeYear: (name: string) => boolean;
+
   // Multi-person
   people: Person[];
   activePerson: Person;
@@ -80,20 +87,24 @@ const ZakahContext = createContext<ZakahContextValue | null>(null);
 export function ZakahProvider({ children }: { children: React.ReactNode }) {
   const [appData, setAppData] = useState<StoredAppData>(DEFAULT_APP_DATA);
   const [isLoaded, setIsLoaded] = useState(false);
+  // False when saved data couldn't be read and no copy could be kept:
+  // the app then runs from memory rather than overwrite it.
+  const [canSave, setCanSave] = useState(true);
 
   // Load persisted state on mount
   useEffect(() => {
-    loadAppData().then((saved) => {
-      if (saved) setAppData(saved);
+    loadAppData().then((result) => {
+      if (result.status === 'ok') setAppData(result.data);
+      if (result.status === 'unreadable') setCanSave(result.canSave);
       setIsLoaded(true);
     });
   }, []);
 
   // Persist on every change (skip before load)
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !canSave) return;
     saveAppData(appData);
-  }, [appData, isLoaded]);
+  }, [appData, isLoaded, canSave]);
 
   // Derive ZakahState from active person + shared settings
   const active = appData.people.find((p) => p.id === appData.activePerson) ?? appData.people[0];
@@ -177,6 +188,39 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
   const deletePayment = (id: string) =>
     mutatePersonData((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }));
 
+  // Zakah years
+  const closedYears = state.closedYears ?? [];
+  const closeYearBlocker = closeBlocker(state.payments, calculation);
+
+  // Freeze the open year's figures and payments, then start a new open year.
+  // Allowed only once everything due is paid and nothing is pending.
+  const closeYear = (name: string): boolean => {
+    if (closeYearBlocker) return false;
+    const { baseCurrency, goldPricePerGram, silverPricePerGram } = state.priceSettings;
+    const year: ClosedZakahYear = {
+      id: generateId(),
+      name: name.trim(),
+      closedAt: new Date().toISOString(),
+      baseCurrency,
+      totalWealth: calculation.totalWealthBaseCurrency,
+      nisabValue: calculation.nisabValueBaseCurrency,
+      isAboveNisab: calculation.isAboveNisab,
+      zakahDue: calculation.zakahDueBaseCurrency,
+      totalPaid: calculation.totalPaidBaseCurrency,
+      overpaid: Math.max(0, calculation.totalPaidBaseCurrency - calculation.zakahDueBaseCurrency),
+      goldPricePerGram,
+      silverPricePerGram,
+      breakdown: { ...calculation.breakdown },
+      payments: state.payments,
+    };
+    mutatePersonData((d) => ({
+      ...d,
+      payments: [],
+      closedYears: [year, ...(d.closedYears ?? [])],
+    }));
+    return true;
+  };
+
   // Legacy import — replaces active person's data + shared settings
   const importState = (data: ZakahState) => {
     setAppData((prev) => ({
@@ -189,6 +233,7 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
                 currencyHoldings: data.currencyHoldings,
                 metalHoldings: data.metalHoldings,
                 payments: data.payments,
+                closedYears: data.closedYears ?? [],
               },
             }
           : p
@@ -211,7 +256,7 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
       activePerson: id,
       people: [
         ...prev.people,
-        { id, name, data: { currencyHoldings: [], metalHoldings: [], payments: [] } },
+        { id, name, data: { currencyHoldings: [], metalHoldings: [], payments: [], closedYears: [] } },
       ],
     }));
   };
@@ -256,6 +301,9 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
         updatePayment,
         deletePayment,
         importState,
+        closedYears,
+        closeYearBlocker,
+        closeYear,
         people: appData.people,
         activePerson: active,
         switchPerson,

@@ -228,6 +228,22 @@ export const en = {
   introFeature3Desc: "Calculate Zakah separately for each family member in one place.",
   introFeature4Title: "Payment History",
   introFeature4Desc: "Log your payments and track what's been paid and what remains.",
+  // Zakah years
+  closeYear: "Close zakah year",
+  closeYearDesc:
+    "This saves this year's figures and payments, then starts a new zakah year with no payments. It can't be undone.",
+  closeYearReady: "All zakah for this year is paid. Close the year to start a new one.",
+  closeYearBlockedPending: "Complete or delete pending payments before closing this year.",
+  closeYearBlockedUnpaid: "Pay the remaining {{amount}} to close this year.",
+  yearName: "Year name",
+  hijriSuffix: "AH",
+  overpaidNote: "Overpaid by {{amount}}. The extra won't be carried into the next year.",
+  overpaidBy: "Overpaid by {{amount}}",
+  pastYears: "Past years",
+  closedOn: "Closed {{date}}",
+  pricesAtClose: "Gold {{gold}}/g · Silver {{silver}}/g",
+  noPaymentsThisYear: "No payments were recorded for this year.",
+  currentYearPayments: "Payments for your current zakah year.",
 };
 
 export const ar: typeof en = {
@@ -454,6 +470,22 @@ export const ar: typeof en = {
   currencyNGN: "نيرة نيجيرية",
   currencyZAR: "راند جنوب أفريقي",
   currencyLKR: "روبية سريلانكية",
+  // Zakah years
+  closeYear: "إغلاق عام الزكاة",
+  closeYearDesc:
+    "سيتم حفظ أرقام هذا العام ومدفوعاته، ثم يبدأ عام زكاة جديد بدون مدفوعات. لا يمكن التراجع عن ذلك.",
+  closeYearReady: "تم دفع زكاة هذا العام بالكامل. أغلق العام لبدء عام جديد.",
+  closeYearBlockedPending: "أكمل المدفوعات المعلّقة أو احذفها قبل إغلاق هذا العام.",
+  closeYearBlockedUnpaid: "ادفع المتبقي {{amount}} لإغلاق هذا العام.",
+  yearName: "اسم العام",
+  hijriSuffix: "هـ",
+  overpaidNote: "دُفعت زيادة بمقدار {{amount}}. لن تُرحَّل الزيادة إلى العام التالي.",
+  overpaidBy: "زيادة بمقدار {{amount}}",
+  pastYears: "الأعوام السابقة",
+  closedOn: "أُغلق في {{date}}",
+  pricesAtClose: "الذهب {{gold}}/غ · الفضة {{silver}}/غ",
+  noPaymentsThisYear: "لم تُسجَّل مدفوعات لهذا العام.",
+  currentYearPayments: "مدفوعات عام الزكاة الحالي.",
 };
 
 export type TranslationKey = keyof typeof en;

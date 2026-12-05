@@ -1,5 +1,6 @@
 import {
   ExchangeRate,
+  ZakahPayment,
   MetalHolding,
   ZakahCalculationResult,
   ZakahState,
@@ -82,4 +83,20 @@ export function calculateZakah(state: ZakahState): ZakahCalculationResult {
     remainingBaseCurrency,
     breakdown: { currenciesTotal, goldTotal, silverTotal },
   };
+}
+
+// Amounts under this (in base currency) count as fully paid, to absorb rounding
+const PAID_TOLERANCE = 0.005;
+
+export type CloseBlocker = 'pending' | 'unpaid';
+
+// Why the open zakah year can't be closed yet, or null if it can.
+// Pending payments must be completed or deleted, and everything due must be paid.
+export function closeBlocker(
+  payments: ZakahPayment[],
+  calculation: ZakahCalculationResult
+): CloseBlocker | null {
+  if (payments.some((p) => p.status === 'pending')) return 'pending';
+  if (calculation.zakahDueBaseCurrency - calculation.totalPaidBaseCurrency > PAID_TOLERANCE) return 'unpaid';
+  return null;
 }
