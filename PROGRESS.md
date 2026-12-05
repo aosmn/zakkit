@@ -1,7 +1,9 @@
 # ZaKalculator — Progress Summary
 
+_Last updated: 2026-12-05, at commit `177288d`. This file doubles as the handoff for new sessions._
+
 ## Overview
-A full-featured Zakah calculator built on Expo Router (tabs). Users track assets (currency balances, gold, silver), configure prices and exchange rates, log zakah payments, and view live summaries of what they owe vs. what they've paid.
+A Zakah calculator built on Expo Router, targeting Android and Web. Users track assets (currency balances, gold, silver) for one or more people, set prices and exchange rates, log zakah payments, and see what they owe vs. what they've paid.
 
 ---
 
@@ -10,134 +12,118 @@ A full-featured Zakah calculator built on Expo Router (tabs). Users track assets
 - **Rate** = 2.5% of total wealth if above nisab
 - All values normalised to a user-chosen base currency
 - Gold values use per-purity custom prices if set, otherwise derived from 24k base price × purity fraction
+- Only **completed** payments count towards "paid"; pending payments are excluded (`utils/zakahCalculations.ts`)
 
 ---
 
-## Tab Structure
+## Navigation
 
-| # | Tab | Screen | Description |
-|---|-----|--------|-------------|
-| 1 | Assets | `index.tsx` | Manage currency balances, gold and silver holdings |
-| 2 | Overview | `overview.tsx` | Per-currency and per-purity asset summaries |
-| 3 | Prices | `prices.tsx` | Gold/silver prices, per-karat overrides, base currency, exchange rates, backup/restore, language toggle |
-| 4 | Zakah | `zakah.tsx` | Nisab status, wealth breakdown, zakah due/paid/remaining |
-| 5 | Payments | `payments.tsx` | Log and review zakah payments |
+### First launch
+- `app/intro.tsx`: onboarding screen (logo, welcome, tagline, 4 feature cards, "Get Started")
+- `app/_layout.tsx` checks AsyncStorage `hasSeenIntro`; if unset, redirects to `/intro`. "Get Started" sets it and goes to `/(tabs)`
+
+### Tabs (`app/(tabs)/_layout.tsx`)
+Custom tab bar (`CustomTabBar`) with three visible tabs:
+
+| Tab | File | Contents |
+|-----|------|----------|
+| Assets | `index.tsx` | Balances / Gold / Silver holdings |
+| Zakah | `overview.tsx` | `SummaryCard` + `ZakahBreakdownCard` |
+| Payments | `payments.tsx` | Completed and pending payments |
+
+Hidden routes (`href: null`):
+- `prices.tsx`: renders `PriceSettings`; reached from the options menu or the `PricesCallout` on the Assets tab
+- `zakah.tsx`: same content as `overview.tsx`; looks like a leftover from the tab rename
+
+### Header
+Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, and a menu (bars) icon that opens `OptionsSheet`.
+
+### Options menu (`components/shared/OptionsSheet.tsx`)
+- Language (EN / AR)
+- Theme (light / dark)
+- Prices & Rates → `/prices`
+- Backup & Restore: export JSON (timestamped file; share sheet on native, download on web) and import (replace all data, or only the current person's data)
 
 ---
 
-## Features Implemented
+## Features
 
 ### Assets Tab
-- **Balances** section: currency holdings, always sorted A→Z
-  - Group by Currency toggle (mutually exclusive with Group by Label)
-  - Group by Label toggle
-- **Gold** section: holdings with karat purity, sorted A→Z, Group by Purity toggle
-- **Silver** section: holdings with percentage purity, sorted A→Z, Group by Purity toggle
-- Add / edit (tap) / delete (long-press with confirmation sheet) for all holding types
-- Currency selection via searchable `CurrencyPickerSheet` (25 common currencies)
-- Section descriptions and separators between sections
+- Segmented switch between **Balances**, **Gold** and **Silver** (`AssetTab`)
+- Dismissable app intro card (AsyncStorage `@intro_dismissed`) and a `PricesCallout` linking to Prices
+- Per-section **subtotals switch** (full-width switch row) showing group totals and a grand total with zakah amount
+- Balances: `GroupByToggle` for grouping by currency or by label (or ungrouped)
+- Gold / Silver: grouped by purity, with gradient group headers and `GroupTotalRow` subtotals
+- Empty states per section with a gradient "add" button
+- Add / edit (tap) / delete (with `ConfirmDeleteSheet`) for all holdings
+- Currency selection via searchable `CurrencyPickerSheet` (25 currencies)
 
-### Overview Tab
-- **Balances by Currency**: total amount per currency + base equivalent + zakah amount (2.5%), right-aligned
-- **Gold by Purity**: total weight per karat group + value + zakah weight (2.5%), right-aligned; Total row uses 24k-equivalent weight
-- **Silver by Purity**: total weight per purity group + value
-- **Grand Total**: all assets in base currency
-- Section descriptions and separators between sections
+### Zakah Tab
+- **SummaryCard**: zakah due, total paid, remaining (or "fully paid"), nisab threshold with above/below status
+- **ZakahBreakdownCard**: cash & accounts by currency, gold, silver → total wealth and zakah amount
 
-### Prices Tab
-- Organised into three named sections with descriptions and separators:
-  - **Base Currency**: dropdown selector; all values normalised to this currency
-  - **Metal Prices**: Gold price per gram (24k) + optional per-karat overrides (10k–22k); Silver price per gram; placeholder shows derived value from 24k base
-  - **Exchange Rates**: from-currency → base rate table; add/edit/delete
-- **Backup & Restore**: export full data as timestamped JSON; import from file with inline confirmation
-- Fields pre-populate correctly on load and after import (useEffect sync)
-- **Language toggle**: EN / AR pill selector at top of screen
-
-### Zakah Tab (formerly Summary)
-- **Nisab Card**: threshold value + green/red Above/Below badge
-- **Wealth Breakdown Card**: currencies, gold, silver subtotals → total wealth; Gold row includes 24k-equivalent weight and zakah-in-grams indicators (right-aligned, amber)
-- **Zakah Card**: Zakah Due / Total Paid / Remaining (red when > 0)
+### Prices Screen (`PriceSettings`)
+- **Base Currency** selector
+- **Metal Prices**: gold per gram (24k) + optional per-karat overrides, silver per gram
+- **Exchange Rates**: from-currency → base rate table; add / edit / delete
 
 ### Payments Tab
-- Log payments with amount, currency (dropdown), and optional note
-- **Date field**: auto-stamped on creation; editable via native date picker (iOS spinner, Android dialog, web `<input type="date">`)
-- Tap a payment to edit; save changes or delete (inline confirmation) from the edit modal
-- Haptic feedback on log/save
-- Payments listed newest-first
-- Footer shows total paid
+- Log payments with amount, currency, optional note, date (native date picker / web `<input type="date">`), and **status** (completed / pending)
+- Listed in two groups: **Pending Payments** (with pending total) and **Completed Payments** (with total paid)
+- Tap to edit; delete with confirmation; haptic feedback on save
+- Scrollbar hidden on web
 
 ### Multi-Person Support
-- Person switcher in every screen header (user icon + chevron)
-- Add, rename, delete people; active person highlighted with a checkmark
-- Each person has their own holdings and payment history
-- Shared price settings and exchange rates across all people
-- Long-press a person to delete (with confirmation); active person cannot be deleted while others exist
-- Active person persisted across restarts
+- `PersonSwitcher` in the header: add, rename, delete people; active person shown with a checkmark
+- Each person has their own holdings and payments; prices and exchange rates are shared
+- Active person cannot be deleted while others exist; active person persists across restarts
 
 ---
 
 ## Internationalisation (EN + AR)
-
-### Architecture
-- **`constants/translations.ts`**: typed `en` and `ar` objects (120+ keys); `ar: typeof en` enforces complete coverage
-- **`context/LanguageContext.tsx`**: `LanguageProvider`, `useLanguage()` hook, `t(key, params?)` with `{{param}}` interpolation
-- **Persistence**: `AsyncStorage` key `@zakah_language`; default English on fresh install
-- **RTL — web**: root `<View style={{ direction: 'rtl' }}>` applied immediately on language switch (no restart)
-- **RTL — native**: `I18nManager.forceRTL()` called on startup and on switch; Alert prompts user to restart
-
-### Language Toggle UI
-- EN / AR pill selector at the top of the **Prices** tab
-- Switching language updates all text immediately; layout direction takes effect on next launch (native) or immediately (web)
-
-### What is translated
-- All 5 tab titles
-- All screen headings, section titles, descriptions, empty states
-- All modal titles, field labels, button text, confirmation messages
-- All status/error messages in Backup & Restore
-- All 25 currency names in the currency picker (search also queries translated names)
-- Interpolated strings: "All assets in {{currency}}", "Based on {{grams}}g of 24k gold", exchange rate description
+- **`constants/translations.ts`**: typed `en` and `ar` objects (~185 keys each); `ar: typeof en` enforces full coverage
+- **`context/LanguageContext.tsx`**: `LanguageProvider`, `useLanguage()`, `t(key, params?)` with `{{param}}` interpolation, `isRTL`
+- Persistence: AsyncStorage `@zakah_language`; default English
+- **RTL on web**: root `direction: 'rtl'` applied immediately
+- **RTL on native**: `I18nManager.forceRTL()`; Alert asks the user to restart
+- Many RTL alignment fixes across list items, group totals and toggles
+- Covers tabs, headings, empty states, modals, options menu, backup messages, currency names, intro screen
 
 ---
 
 ## UI & Theming
 
-### Brand Palette (from ZaKalculator logo)
-| Role | Light | Dark |
-|------|-------|------|
-| Background | `#F4F1EC` (warm cream) | `#0F2535` (deep navy) |
-| Card | `#EDE8DF` (warm cream) | `#172F44` (mid navy) |
-| Text | `#1A3A5C` (navy) | `#F5EDD5` (cream) |
-| Tint | `#0E7A6E` (dark teal) | `#2BBFAD` (bright teal) |
-| Warning/Gold | `#C9922A` | `#C9922A` |
-| Header/Tab bar | App background | `#0F2535` |
-| Active tab | `#8B6315` (dark gold) | `#2BBFAD` (teal) |
+### Look
+- **Fonts**: Inter (400–800) via `@expo-google-fonts/inter`, names in `constants/Typography.ts` (`F.regular`, `F.bold`, …)
+- **Colors** (`constants/Colors.ts`): Tailwind-like grays/slates with teal tint
+  - Light: background `#F9FAFB`, card `#FFFFFF`, text `#111827`, tint `#2DAEBF`
+  - Dark: background `#0F172A`, card `#1E293B`, text `#F1F5F9`, tint `#3EC6D8`
+  - Also `success`, `danger`, `warning`, `muted`, `border`, `chrome`, `chromeText`
+- **Gradients** (`constants/Gradients.ts`): central `G` map (teal, subtotal, gold/goldDark, silver/silverDark, etc.) plus `CURRENCY_GRADIENTS`; used via `expo-linear-gradient` for icons, cards, buttons and totals. Gold and silver have dark-mode variants
+- Animated cards; modals have a max width and handle keyboard clipping on Android and mobile web
 
-### Dark / Light Mode Toggle
-- Sun/moon icon in every screen header
-- Preference persisted in AsyncStorage (`@zakah_theme`)
-- Overrides system setting; works on web via custom `useColorScheme` hook
+### Dark / Light Mode
+- Toggle in the options menu; persisted in AsyncStorage `@zakah_theme`; overrides system setting (custom `useColorScheme`)
 
-### Header
-- Custom `HeaderTitle` component: app icon + "ZaKalculator" text on every screen
-- Bottom border matching tab bar top border
-
-### App Icon
-- ZaKalculator logo set as icon, adaptive icon, favicon, and splash screen
-- Splash background: `#2A6B88`
+### Narrow screens
+- `ListItem` and `GroupTotalRow` switch to a vertical layout on narrow screens so large numbers don't overflow
 
 ---
 
-## Data Model
+## Data Model (`types/index.ts`)
 
 ```
 CurrencyHolding    id, label, currency (ISO), amount
 MetalHolding       id, label, type (gold|silver), weightGrams, purity, purityUnit (karats|percentage)
 PriceSettings      goldPricePerGram, silverPricePerGram, baseCurrency, goldPurityPrices (Record<karat, price>)
 ExchangeRate       id, fromCurrency, rate (1 from = rate base)
-ZakahPayment       id, amountBaseCurrency, currency, amountDisplayCurrency, note, paidAt
+ZakahPayment       id, amountBaseCurrency, currency, amountDisplayCurrency, note, paidAt, status? (pending|completed)
+PersonalData       currencyHoldings, metalHoldings, payments
 Person             id, name, data (PersonalData)
-StoredAppData      version, activePerson, people[], shared { priceSettings, exchangeRates }
+StoredAppData      version: 2, activePerson, people[], shared { priceSettings, exchangeRates }
 ```
+
+A payment with no `status` is treated as completed.
 
 ---
 
@@ -145,55 +131,79 @@ StoredAppData      version, activePerson, people[], shared { priceSettings, exch
 
 | Layer | Implementation |
 |-------|---------------|
-| State | `ZakahContext` — single context, action functions, `useMemo` for calculations |
-| Theme | `ThemeContext` — in-app dark/light toggle, AsyncStorage persistence, overrides `useColorScheme` |
-| Language | `LanguageContext` — EN/AR toggle, `t()` function, RTL helpers, AsyncStorage persistence |
-| Persistence | `AsyncStorage` — full JSON blob on every write; keys `@zakah_calculator_v1`, `@zakah_theme`, `@zakah_language` |
+| State | `ZakahContext`: single context, action functions, `useMemo` for calculations |
+| Theme | `ThemeContext`: in-app dark/light toggle, persisted |
+| Language | `LanguageContext`: EN/AR, `t()`, RTL helpers, persisted |
+| Persistence | `utils/storage.ts`: full JSON blob in `@zakah_calculator_v2`; migrates the old `@zakah_calculator_v1` single-person format on load |
 | Calculations | Pure functions in `utils/zakahCalculations.ts` |
-| Formatting | `utils/formatting.ts` — currency, weight, date, purity |
-| Navigation | Expo Router file-based tabs; URLs match tab names |
-| UI | React Native + custom themed components, `useThemeColor` throughout |
+| Formatting | `utils/formatting.ts`: currency, weight, date, purity |
+| Navigation | Expo Router; `/intro` + tabs |
+| UI | React Native + themed components (`useThemeColor`, `cardShadow`), `expo-linear-gradient`, Feather / FontAwesome icons |
+
+AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@zakah_theme`, `@zakah_language`, `hasSeenIntro`, `@intro_dismissed`.
 
 ---
 
-## Shared Components
+## Components
 
+### Shared (`components/shared/`)
 | Component | Purpose |
 |-----------|---------|
-| `FormInput` | Themed text input with label |
-| `SectionHeader` | Bold section title |
-| `SectionSeparator` | Themed horizontal divider between sections |
-| `EmptyState` | Centred empty message |
+| `ListItem` | Common row for currency, metal and payment items; vertical layout on narrow screens |
+| `GroupTotalRow` | Gradient subtotal / total row; vertical on narrow screens, RTL-aware |
+| `GroupByToggle` | Currency / label grouping toggle for balances |
+| `GradientButton` | Gradient primary / danger button |
+| `OptionsSheet` | Header menu: language, theme, prices link, backup & restore |
+| `PersonSwitcher` | Header trigger + sheet to manage people |
+| `PricesCallout` | Card on Assets linking to Prices & Rates |
+| `CurrencyPickerSheet` | Searchable currency selector (25 currencies, translated names) |
 | `ConfirmDeleteSheet` | Bottom sheet delete confirmation |
-| `PickerRow` | Horizontal scrollable pill picker |
-| `CurrencyPickerSheet` | Searchable currency selector (25 currencies, names translated) |
-| `DataManagement` | Export/import JSON backup (Backup & Restore card) |
-| `PersonSwitcher` | Header trigger + bottom sheet to manage people |
+| `FormInput` | Themed text input with label |
+| `PickerRow` | Horizontal pill picker (used for purity in `AddMetalModal`) |
+| `SectionHeader` | Section title (used in `PriceSettings`) |
+| `EmptyState` | Centred empty message (used in Payments) |
+
+### Feature components
+- `components/assets/`: `AddCurrencyModal`, `AddMetalModal`, `CurrencyItem`, `GoldSilverItem`, `PriceSettings`
+- `components/payments/`: `AddPaymentModal`, `PaymentItem`
+- `components/summary/`: `SummaryCard`, `ZakahBreakdownCard`
+
+### Unused (candidates for removal)
+`components/shared/DataManagement.tsx` (replaced by `OptionsSheet`), `components/shared/SectionSeparator.tsx`, `components/summary/NisabCard.tsx` (folded into `SummaryCard`), and the hidden `app/(tabs)/zakah.tsx` route.
 
 ---
 
 ## Release Prep
-- App name: **ZaKalculator**
-- Android package: `com.zakalculator.app`, `versionCode: 1`
+- App name **ZaKalculator**, version `1.0.2`
+- Android package `com.zakalculator.app`, `versionCode: 5`
 - Web PWA metadata configured
 - `eas.json`: development / preview / production build profiles
-- Targeting: **Android + Web**
+- Privacy policy for the Play Store: `public/privacy-policy.html`
+- Play Store listing text (EN + AR): `docs/Zakalculator.md`
 
 ---
 
-## Commits
+## Commit History (highlights)
 
 | Hash | Description |
 |------|-------------|
 | `e91eb17` | Initial Expo scaffold |
 | `b1dd1d3` | Implement full Zakah Calculator app |
-| `adc5e81` | Refine Overview and Summary gold indicators |
-| `1fc346f` | Add payment edit, delete, and date picker |
 | `8dc7eb3` | Restyle UI with brand palette and dark/light mode toggle |
 | `0d98a22` | Prepare for release |
-| `c515c29` | Add section descriptions, separators, and header logo |
 | `9892e8d` | Add export/import, fix price fields, rename tabs |
-| `c6ed78d` | Fix web import opening Photos instead of Files on mobile browsers |
-| `9b5b898` | Fix payment item displaying converted amount instead of original amount |
 | `bb65437` | Add multi-person support with per-person holdings and payment history |
-| `eda0a9a` | i18n first iteration — add EN/AR support with RTL layout |
+| `eda0a9a` | i18n first iteration: EN/AR with RTL layout |
+| `328cbd3` | Options menu, delete buttons, UI polish, assets intro |
+| `b675bcc` | Modernise UI: Inter fonts, teal palette, gradient icons, redesigned components |
+| `8e5ff99` | Animated cards, centralised gradients, SummaryCard redesign |
+| `716ee6a` | Assets tab overhaul: per-section subtotal toggles, grand totals |
+| `11ffcd8` | Privacy policy page for Play Store (moved to `public/` in `cd685fb`) |
+| `6abc608` | Pending payment status with grouped sections |
+| `9c44b1e` | `GroupByToggle` component, CurrencyItem RTL fix |
+| `2879b7c` | Dark mode gradient variants for gold and silver |
+| `1311413` | Extract shared `ListItem` component |
+| `9d77e9b` / `8db7fad` | Vertical layout for `ListItem` / `GroupTotalRow` on narrow screens |
+| `177288d` | First-launch intro/onboarding screen |
+
+Full history: `git log --oneline`.
