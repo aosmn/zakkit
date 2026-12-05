@@ -66,7 +66,7 @@ Custom header on every tab: `HeaderTitle` (app icon + name), `PersonSwitcher`, a
 ### Zakah Years
 Each person has one **open** zakah year; every logged payment belongs to it (`PersonalData.payments`). Agreed rules:
 - The year can be closed only when nothing is pending and paid ≥ due (`closeBlocker` in `utils/zakahCalculations.ts`, tolerance 0.005). Below nisab (due 0) can close straight away.
-- `CloseYearModal` asks for a name, prefilled with the current Hijri year via `Intl` Umm al-Qura (`defaultZakahYearName`, falls back to the Gregorian year if the device can't convert), and warns that closing can't be undone. No reopening.
+- `CloseYearModal` asks for a name, prefilled with the current Hijri year via `Intl` Umm al-Qura (`defaultZakahYearName`, falls back to the Gregorian year if the device can't convert; confirmed working on Android in the EAS preview build, 2026-12-05), and warns that closing can't be undone. No reopening.
 - Closing freezes a `ClosedZakahYear` snapshot (wealth, breakdown, nisab, prices, due, paid, overpaid, close date) and moves the open payments into it; the new open year starts empty.
 - Overpayment isn't carried forward; it's recorded as `overpaid` and shown on the closed year.
 - Closed years are read-only, stored per person in `PersonalData.closedYears` (optional, so v2 data and old backups stay valid), and included in backup export/import.
