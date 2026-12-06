@@ -16,7 +16,7 @@ import { useZakah } from "@/context/ZakahContext";
 import { ZakahPayment } from "@/types";
 import { formatCurrency } from "@/utils/formatting";
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 // Paid and pending totals in one quiet strip at the top of the list
 function TotalsStrip({ paid, pending }: { paid: string; pending?: string }) {
@@ -26,9 +26,12 @@ function TotalsStrip({ paid, pending }: { paid: string; pending?: string }) {
   const card = useThemeColor({}, "card");
   const border = useThemeColor({}, "border");
   const accents = useAccents();
+  // With large text, put each amount under its label so it isn't shrunk to fit
+  const stacked = useWindowDimensions().fontScale > 1.3;
+  const half = [styles.stripHalf, stacked && styles.stripHalfStacked];
   return (
     <View style={[styles.strip, { backgroundColor: card, borderColor: border }]}>
-      <View style={styles.stripHalf}>
+      <View style={half}>
         <Text style={[styles.stripLabel, { color: muted }]}>{t("paidTotal")}</Text>
         <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.stripValue, { color: text }]}>
           {paid}
@@ -37,7 +40,7 @@ function TotalsStrip({ paid, pending }: { paid: string; pending?: string }) {
       {pending != null && (
         <>
           <View style={[styles.stripDivider, { backgroundColor: border }]} />
-          <View style={styles.stripHalf}>
+          <View style={half}>
             <View style={styles.stripLabelRow}>
               <View style={[styles.stripDot, { backgroundColor: accents.amber }]} />
               <Text style={[styles.stripLabel, { color: muted }]}>{t("statusPending")}</Text>
@@ -82,8 +85,10 @@ export default function PaymentsScreen() {
     setEditingPayment(undefined);
   }
 
-  const pendingPayments = state.payments.filter((p) => p.status === "pending");
-  const completedPayments = state.payments.filter((p) => !p.status || p.status === "completed");
+  // Newest first within each group
+  const byDate = [...state.payments].sort((a, b) => b.paidAt.localeCompare(a.paidAt));
+  const pendingPayments = byDate.filter((p) => p.status === "pending");
+  const completedPayments = byDate.filter((p) => !p.status || p.status === "completed");
 
   const pendingTotal = pendingPayments.reduce((sum, p) => sum + p.amountBaseCurrency, 0);
 
@@ -207,6 +212,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
+  stripHalfStacked: { flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: 2 },
   stripDivider: { width: 1 },
   stripLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   stripDot: { width: 6, height: 6, borderRadius: 3 },

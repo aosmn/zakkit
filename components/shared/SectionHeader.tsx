@@ -24,7 +24,8 @@ export default function SectionHeader({ title, onAdd }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, marginTop: 20 },
+  // Sits at the top of a card, whose padding already gives the space above
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   title: { fontSize: 18, fontWeight: '700' },
   addButton: { paddingVertical: 4, paddingHorizontal: 8 },
   addText: { fontSize: 15, fontWeight: '600' },

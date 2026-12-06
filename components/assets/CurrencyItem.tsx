@@ -42,7 +42,10 @@ export default function CurrencyItem({
     <ListItem
       icon={{ name: "briefcase", color: accents.cyan }}
       midStart={holding.label}
-      bottomStart={formatCurrency(holding.amount, holding.currency)}
+      // The original amount only adds information when it's in another currency
+      bottomStart={
+        holding.currency === baseCurrency ? undefined : formatCurrency(holding.amount, holding.currency)
+      }
       midEnd={displayValue}
       last={last}
       onPress={onPress}

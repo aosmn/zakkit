@@ -25,7 +25,7 @@ export default function ZakahScreen() {
   const accents = useAccents();
   const card = useThemeColor({}, "card");
   const isDark = useColorScheme() === "dark";
-  // The theme's light border is too faint on the light background
+  // The theme's light border is too faint on the light background (callout and separator)
   const themeBorder = useThemeColor({}, "border");
   const calloutBorder = isDark ? themeBorder : "#E5E7EB";
   const { t, lang } = useLanguage();
@@ -80,6 +80,7 @@ export default function ZakahScreen() {
 
           {closedYears.length > 0 && (
             <>
+              <View style={[styles.separator, { backgroundColor: calloutBorder }]} />
               <GroupHeader label={t("pastYears")} />
               {closedYears.map((year, i) => {
                 const note =
@@ -137,5 +138,7 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: 12, borderWidth: 1 },
   infoIcon: { marginTop: 1 },
   infoText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
+  // Full-width line between this year's figures and past years
+  separator: { height: 1, marginTop: BLOCK_GAP },
   spacer: { height: 90 },
 });

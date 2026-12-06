@@ -529,6 +529,8 @@ export default function AssetsScreen() {
                 color={active ? "#fff" : muted}
               />
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[
                   styles.tabLabel,
                   { color: active ? "#fff" : muted },
@@ -664,10 +666,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
+    paddingHorizontal: 6,
     borderRadius: 12,
     overflow: "hidden",
   },
-  tabLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  tabLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
 
   // Add button
   addBtnFull: { minHeight: 48, paddingVertical: 12, borderRadius: 12 },

@@ -1,6 +1,7 @@
 import { useThemeColor } from "@/components/Themed";
 import { useAccents } from "@/components/useAccents";
 import GroupHeader from "@/components/shared/GroupHeader";
+import GroupTotalRow from "@/components/shared/GroupTotalRow";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { formatCurrency, formatWeight } from "@/utils/formatting";
@@ -26,7 +27,6 @@ export default function ZakahBreakdownCard() {
   const { baseCurrency } = state.priceSettings;
   const text = useThemeColor({}, "text");
   const muted = useThemeColor({}, "muted");
-  const border = useThemeColor({}, "border");
   const accents = useAccents();
   const webRTL = lang === "ar" && Platform.OS === "web";
   const start = { textAlign: webRTL ? "right" : "left" } as const;
@@ -96,16 +96,13 @@ export default function ZakahBreakdownCard() {
         </View>
       ))}
 
-      {/* Total wealth */}
-      <View style={[styles.totalRow, { borderTopColor: border }]}>
-        <View style={styles.textCol}>
-          <Text style={[styles.totalLabel, { color: text }, start]}>{t("totalWealth")}</Text>
-          <Text style={[styles.zakah, { color: accents.amber }, start]}>{zakahLabel(zakahDueBaseCurrency)}</Text>
-        </View>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.totalValue, { color: text }]}>
-          {formatCurrency(totalWealthBaseCurrency, baseCurrency)}
-        </Text>
-      </View>
+      {/* Total wealth: the gradient card used for page totals */}
+      <GroupTotalRow
+        variant="total"
+        label={t("totalWealth")}
+        zakah={zakahLabel(zakahDueBaseCurrency)}
+        value={formatCurrency(totalWealthBaseCurrency, baseCurrency)}
+      />
     </View>
   );
 }
@@ -126,13 +123,4 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, fontFamily: "Inter_400Regular" },
   zakah: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   value: { fontSize: 16, fontFamily: "Inter_700Bold", flexShrink: 0, maxWidth: "55%" },
-  totalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-  },
-  totalLabel: { fontSize: 15, fontFamily: "Inter_700Bold" },
-  totalValue: { fontSize: 18, fontFamily: "Inter_700Bold", flexShrink: 0, maxWidth: "55%" },
 });

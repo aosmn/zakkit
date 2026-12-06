@@ -1,6 +1,5 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import Feather from "@expo/vector-icons/Feather";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import TabIcon from "@/components/TabIcons";
 import { Tabs } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -27,10 +26,8 @@ import { useLanguage } from "@/context/LanguageContext";
 const MAX_WIDTH = 860;
 
 // ─── Tab bar icon ────────────────────────────────────────────────────────────
-// Thin outline icons, matching the header and list icons
 function TabBarIcon({ name, color }: { name: "assets" | "zakah" | "payments"; color: string }) {
-  if (name === "zakah") return <Ionicons name="calculator-outline" size={22} color={color} />;
-  return <Feather name={name === "assets" ? "dollar-sign" : "check-circle"} size={21} color={color} />;
+  return <TabIcon name={name} color={color} />;
 }
 
 // ─── Header title ─────────────────────────────────────────────────────────────
