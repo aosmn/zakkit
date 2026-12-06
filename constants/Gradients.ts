@@ -14,10 +14,8 @@ export const G = {
   red: ["#DC2626", "#EF4444"] as Gradient,
   lime: ["#65A30D", "#84CC16"] as Gradient,
   amber: ["#D97706", "#F59E0B"] as Gradient,
-  amberDark: ["#1E293B", "#6B4E22"] as Gradient, // slate-800 → muted amber (dark mode pending total)
   pink: ["#DB2777", "#EC4899"] as Gradient,
-  gold: ["#FBBF24", "#F59E0B"] as Gradient,
-  goldDark: ["#A0803F", "#7A6030"] as Gradient, // muted antique gold (dark mode)
+  gold: ["#A0803F", "#7A6030"] as Gradient, // muted antique gold (both themes)
   silver: ["#D1D5DB", "#9CA3AF"] as Gradient,
   silverDark: ["#64748B", "#475569"] as Gradient,
   silverAlt: ["#9CA3AF", "#6B7280"] as Gradient, // silver empty state

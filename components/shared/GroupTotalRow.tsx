@@ -21,6 +21,8 @@ interface Props {
   zakah?: string;
   iconName?: React.ComponentProps<typeof Feather>["name"];
   gradient?: [string, string];
+  // Icon badge colours, when they should differ from the card's
+  iconGradient?: [string, string];
   dividerTop?: boolean;
   dividerBottom?: boolean;
   vertical?: boolean;
@@ -34,6 +36,7 @@ export default function GroupTotalRow({
   zakah,
   iconName = "trending-up",
   gradient = G.tealDark,
+  iconGradient,
   dividerTop = true,
   dividerBottom = false,
   vertical,
@@ -47,7 +50,7 @@ export default function GroupTotalRow({
 
   const iconColors: [string, string] = isWeb
     ? ["rgba(255,255,255,0.28)", "rgba(255,255,255,0.08)"]
-    : gradient;
+    : (iconGradient ?? gradient);
 
   const iconBadge = (
     <LinearGradient

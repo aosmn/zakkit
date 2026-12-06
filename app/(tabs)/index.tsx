@@ -153,7 +153,7 @@ export default function AssetsScreen() {
   const border = useThemeColor({}, "border");
   const chromeText = useThemeColor({}, "chromeText");
   const isDark = useColorScheme() === "dark";
-  const goldGradient = isDark ? G.goldDark : G.gold;
+  const goldGradient = G.gold;
   const silverGradient = isDark ? G.silverDark : G.silverAlt;
 
   // Modals

@@ -37,9 +37,7 @@ export default function GoldSilverItem({ holding, onPress, onDelete }: Props) {
 
   const gradient =
     holding.type === "gold"
-      ? isDark
-        ? G.goldDark
-        : G.gold
+      ? G.gold
       : isDark
         ? G.silverDark
         : G.silver;

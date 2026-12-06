@@ -258,7 +258,7 @@ export default function ZakahBreakdownCard() {
           : undefined,
       zakah: zakahLabel(breakdown.goldTotal * ZAKAH_RATE),
       iconName: "star" as const,
-      gradient: colorScheme === "dark" ? G.goldDark : G.gold,
+      gradient: G.gold,
     },
     {
       label: t("silver"),
