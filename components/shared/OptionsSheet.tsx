@@ -2,6 +2,7 @@ import { useThemeColor } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { useLanguage } from "@/context/LanguageContext";
 import { useThemeToggle } from "@/context/ThemeContext";
+import { useTour } from "@/context/TourContext";
 import { useZakah } from "@/context/ZakahContext";
 import { StoredAppData, ZakahState } from "@/types";
 import { isStoredAppData } from "@/utils/storage";
@@ -48,6 +49,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
   const { state, importState, importAppData } = useZakah();
   const { lang, setLang, t } = useLanguage();
   const { toggleTheme } = useThemeToggle();
+  const tour = useTour();
   const colorScheme = useColorScheme() ?? "light";
   const router = useRouter();
 
@@ -294,6 +296,24 @@ export default function OptionsSheet({ visible, onClose }: Props) {
                 <Feather name="sliders" size={15} color={muted} />
                 <Text style={[styles.toggleLabelText, { color: text }]}>
                   {t("pricesRates")}
+                </Text>
+              </View>
+              <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={16} color={muted} />
+            </Pressable>
+
+            {/* Replay the guided tour */}
+            <Pressable
+              style={[styles.toggleRow, { flexDirection: rowDir }]}
+              onPress={() => {
+                onClose();
+                // Let the sheet close before the tour's overlay opens
+                setTimeout(tour.start, 350);
+              }}
+            >
+              <View style={[styles.toggleLabel, { flexDirection: rowDir }]}>
+                <Feather name="compass" size={15} color={muted} />
+                <Text style={[styles.toggleLabelText, { color: text }]}>
+                  {t("tourShow")}
                 </Text>
               </View>
               <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={16} color={muted} />

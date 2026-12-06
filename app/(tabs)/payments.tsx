@@ -5,6 +5,7 @@ import ConfirmDeleteSheet from "@/components/shared/ConfirmDeleteSheet";
 import EmptyState from "@/components/shared/EmptyState";
 import GradientButton from "@/components/shared/GradientButton";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
+import TourTarget from "@/components/tour/TourTarget";
 import { G } from "@/constants/Gradients";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
@@ -63,6 +64,7 @@ export default function PaymentsScreen() {
           <Text style={[styles.headerDesc, { color: muted }]}>{closedYears.length > 0 ? t("currentYearPayments") : t("paymentsDesc")}</Text>
         </View>
 
+        <TourTarget id="log" style={styles.addBtnWrap}>
         <GradientButton
           label={t("logPayment")}
           onPress={() => {
@@ -73,6 +75,7 @@ export default function PaymentsScreen() {
           style={styles.addBtn}
           textStyle={styles.addBtnText}
         />
+        </TourTarget>
 
         <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {!hasAny && (
@@ -164,10 +167,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
   headerDesc: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  addBtn: {
+  addBtnWrap: {
     marginHorizontal: 16,
     marginTop: 10,
     marginBottom: 16,
+  },
+  addBtn: {
     paddingVertical: 16,
     borderRadius: 12,
     shadowColor: "#000",

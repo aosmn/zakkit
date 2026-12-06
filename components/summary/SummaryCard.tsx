@@ -178,7 +178,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     padding: 24,
-    marginBottom: 14,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,
     elevation: 10,

@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
-    marginBottom: 16,
   },
   iconWrap: {
     width: 32,

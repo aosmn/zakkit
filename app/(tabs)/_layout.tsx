@@ -1,6 +1,6 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Tabs } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Image,
   Platform,
@@ -12,6 +12,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import OptionsSheet from "@/components/shared/OptionsSheet";
+import TourOverlay from "@/components/tour/TourOverlay";
+import TourTarget from "@/components/tour/TourTarget";
+import { TOUR_DONE_KEY, TourProvider, useTour } from "@/context/TourContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import PersonSwitcher from "@/components/shared/PersonSwitcher";
 import { useClientOnlyValue } from "@/components/useClientOnlyValue";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -246,6 +250,14 @@ const tabStyles = StyleSheet.create({
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 export default function TabLayout() {
+  return (
+    <TourProvider>
+      <TabLayoutContent />
+    </TourProvider>
+  );
+}
+
+function TabLayoutContent() {
   const colorScheme = useColorScheme();
   const scheme = colorScheme ?? "light";
   const { border, chrome, chromeText } = Colors[scheme];
@@ -253,6 +265,18 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
 
   const [optionsVisible, setOptionsVisible] = useState(false);
+  const tour = useTour();
+
+  // Start the guided tour once, after the intro, on first launch
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    Promise.all([AsyncStorage.getItem("hasSeenIntro"), AsyncStorage.getItem(TOUR_DONE_KEY)]).then(
+      ([seenIntro, tourDone]) => {
+        if (seenIntro && !tourDone) timer = setTimeout(tour.start, 800);
+      },
+    );
+    return () => clearTimeout(timer);
+  }, []);
 
   const CustomHeader = () => (
     <View
@@ -268,10 +292,14 @@ export default function TabLayout() {
       <View style={layoutStyles.headerInner}>
         <HeaderTitle color={chromeText} />
         <View style={layoutStyles.headerRight}>
-          <PersonSwitcher />
-          <Pressable onPress={() => setOptionsVisible(true)} hitSlop={8}>
-            <FontAwesome name="bars" size={20} color={chromeText} />
-          </Pressable>
+          <TourTarget id="people">
+            <PersonSwitcher />
+          </TourTarget>
+          <TourTarget id="menu">
+            <Pressable onPress={() => setOptionsVisible(true)} hitSlop={8}>
+              <FontAwesome name="bars" size={20} color={chromeText} />
+            </Pressable>
+          </TourTarget>
         </View>
       </View>
     </View>
@@ -332,6 +360,7 @@ export default function TabLayout() {
         visible={optionsVisible}
         onClose={() => setOptionsVisible(false)}
       />
+      <TourOverlay />
     </>
   );
 }

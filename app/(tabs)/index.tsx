@@ -9,6 +9,7 @@ import GradientButton from "@/components/shared/GradientButton";
 import GroupByToggle from "@/components/shared/GroupByToggle";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
 import PricesCallout from "@/components/shared/PricesCallout";
+import TourTarget from "@/components/tour/TourTarget";
 import { G } from "@/constants/Gradients";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
@@ -601,7 +602,9 @@ export default function AssetsScreen() {
             </View>
           )}
 
-          <PricesCallout />
+          <TourTarget id="prices" style={{ marginBottom: 16 }}>
+            <PricesCallout />
+          </TourTarget>
 
           <Pressable
             style={[
@@ -629,7 +632,7 @@ export default function AssetsScreen() {
 
         {/* Sticky tab bar */}
         <View style={[styles.tabBarWrap, { backgroundColor: bg }]}>
-          <View style={styles.tabBarInner}>
+          <TourTarget id="sections" style={styles.tabBarInner}>
             <View
               style={[styles.tabBar, { backgroundColor: card }, cardShadow]}
             >
@@ -666,7 +669,7 @@ export default function AssetsScreen() {
                 );
               })}
             </View>
-          </View>
+          </TourTarget>
         </View>
 
         {/* Section content */}

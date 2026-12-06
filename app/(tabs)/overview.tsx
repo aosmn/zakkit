@@ -4,6 +4,7 @@ import SummaryCard from "@/components/summary/SummaryCard";
 import ZakahBreakdownCard from "@/components/summary/ZakahBreakdownCard";
 import GradientButton from "@/components/shared/GradientButton";
 import ListItem from "@/components/shared/ListItem";
+import TourTarget from "@/components/tour/TourTarget";
 import { useThemeColor } from "@/components/Themed";
 import { G } from "@/constants/Gradients";
 import { useLanguage } from "@/context/LanguageContext";
@@ -41,10 +42,12 @@ export default function ZakahScreen() {
     <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: bg }]}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.inner}>
-          <SummaryCard />
+          <TourTarget id="summary" style={{ marginBottom: 14 }}>
+            <SummaryCard />
+          </TourTarget>
 
           {/* Close the open zakah year once everything due is paid */}
-          <View style={styles.closeSection}>
+          <TourTarget id="close" style={styles.closeSection}>
             <GradientButton
               label={t("closeYear")}
               onPress={() => setShowClose(true)}
@@ -53,7 +56,7 @@ export default function ZakahScreen() {
               style={styles.closeBtn}
             />
             <Text style={[styles.closeHint, { color: muted }]}>{closeHint}</Text>
-          </View>
+          </TourTarget>
 
           <ZakahBreakdownCard />
 
