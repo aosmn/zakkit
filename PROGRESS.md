@@ -90,7 +90,7 @@ Custom header on every tab: `HeaderTitle` (logo mark + name), `PersonSwitcher`, 
 
 ### Assets Tab
 - Segmented switch between **Balances**, **Gold** and **Silver** (`AssetTab`). It is pinned by rendering a copy outside the ScrollView once scrolled past (`tabBarPinned`); `stickyHeaderIndices` was dropped because stuck headers stopped receiving taps on Android's new architecture
-- Dismissable app intro card (AsyncStorage `@intro_dismissed`) and a `PricesCallout` linking to Prices
+- A `PricesCallout` linking to Prices (the old dismissable intro card was removed: the intro screen and tour cover it)
 - Per-section **subtotals switch** (full-width switch row) showing group totals and a grand total with zakah amount
 - Balances: `GroupByToggle` for grouping by currency or by label (or ungrouped)
 - Gold / Silver: grouped by purity, with gradient group headers and `GroupTotalRow` subtotals
@@ -198,7 +198,7 @@ A payment with no `status` is treated as completed.
 | Navigation | Expo Router; `/intro` + tabs |
 | UI | React Native + themed components (`useThemeColor`, `cardShadow`), `expo-linear-gradient`, Feather / FontAwesome icons |
 
-AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@zakah_theme`, `@zakah_language`, `hasSeenIntro`, `@intro_dismissed`, `@zakkit_tour_done`, `@zakah_calculator_unreadable_*` (copies of unreadable data).
+AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@zakah_theme`, `@zakah_language`, `hasSeenIntro`, `@zakkit_tour_done`, `@intro_dismissed` (no longer used), `@zakah_calculator_unreadable_*` (copies of unreadable data).
 
 ---
 

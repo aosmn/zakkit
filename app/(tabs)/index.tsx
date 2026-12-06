@@ -24,7 +24,6 @@ import {
   ZAKAH_RATE,
 } from "@/utils/zakahCalculations";
 import { Feather } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -180,18 +179,6 @@ export default function AssetsScreen() {
     CurrencyHolding | undefined
   >();
   const [deleteMetal, setDeleteMetal] = useState<MetalHolding | undefined>();
-
-  // Intro card
-  const [showIntro, setShowIntro] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem("@intro_dismissed").then((val) => {
-      if (val !== "true") setShowIntro(true);
-    });
-  }, []);
-  function dismissIntro() {
-    setShowIntro(false);
-    AsyncStorage.setItem("@intro_dismissed", "true");
-  }
 
   // Tabs & grouping
   const [activeTab, setActiveTab] = useState<AssetTab>("balances");
@@ -640,45 +627,8 @@ export default function AssetsScreen() {
         onScroll={(e) => setTabBarPinned(e.nativeEvent.contentOffset.y >= tabBarY.current)}
         scrollEventThrottle={16}
       >
-        {/* Scrolling header: intro + callout + subtotals switch */}
+        {/* Scrolling header: prices callout + subtotals switch */}
         <View style={styles.inner}>
-          {showIntro && (
-            <View
-              style={[
-                styles.introCard,
-                {
-                  backgroundColor: tint + "18",
-                  borderColor: tint + "30",
-                  borderWidth: 1,
-                },
-              ]}
-            >
-              <LinearGradient
-                colors={G.teal}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.introIconWrap}
-              >
-                <Feather name="star" size={18} color="#fff" />
-              </LinearGradient>
-              <View style={styles.introContent}>
-                <Text style={[styles.introTitle, { color: text }]}>
-                  {t("appIntroTitle")}
-                </Text>
-                <Text style={[styles.introDesc, { color: muted }]}>
-                  {t("appIntroDesc")}
-                </Text>
-              </View>
-              <Pressable
-                onPress={dismissIntro}
-                style={styles.introClose}
-                hitSlop={8}
-              >
-                <Feather name="x" size={16} color={muted} />
-              </Pressable>
-            </View>
-          )}
-
           <TourTarget id="prices" style={{ marginBottom: 16 }}>
             <PricesCallout />
           </TourTarget>
@@ -798,26 +748,6 @@ const styles = StyleSheet.create({
   spacer: { height: 90 },
 
   // Intro card
-  introCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 28,
-    gap: 14,
-  },
-  introIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  introContent: { flex: 1 },
-  introTitle: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 4 },
-  introDesc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
-  introClose: { padding: 4, alignSelf: "flex-start" },
 
   // Subtotals switch
   switchRow: {

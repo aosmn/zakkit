@@ -8,9 +8,6 @@ export const en = {
   pricesCalloutDesc: "Set gold, silver & exchange rates",
 
   // Assets screen intro
-  appIntroTitle: "Calculate Your Zakah",
-  appIntroDesc:
-    "Track your gold, silver, and cash holdings to calculate how much Zakah you owe. Add your assets below, then check the Zakah tab for your due amount.",
 
   // Assets screen
   balances: "Balances",
@@ -286,9 +283,6 @@ export const ar: typeof en = {
   pricesCalloutDesc: "حدّث أسعار الذهب والفضة وأسعار الصرف",
 
   // Assets screen intro
-  appIntroTitle: "احسب زكاتك",
-  appIntroDesc:
-    "تتبّع مقتنياتك من الذهب والفضة والنقد لحساب مقدار الزكاة الواجبة عليك. أضف أصولك أدناه، ثم تحقق من تبويب الزكاة لمعرفة المبلغ المستحق.",
 
   // Assets screen
   balances: "الأرصدة",
