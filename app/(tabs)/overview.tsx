@@ -70,7 +70,7 @@ export default function ZakahScreen() {
               </>
             ) : (
               <View style={[styles.infoRow, { backgroundColor: card, borderColor: calloutBorder }]}>
-                <Feather name="info" size={16} color={muted} style={styles.infoIcon} />
+                <Feather name="info" size={16} color={muted} />
                 <Text style={[styles.infoText, { color: muted }]}>{closeHint}</Text>
               </View>
             )}
@@ -135,8 +135,16 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   // Callout card explaining why the year can't be closed yet
-  infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: 12, borderWidth: 1 },
-  infoIcon: { marginTop: 1 },
+  // Icon centred against the text; same 16pt side padding as the subtotal cards
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   infoText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
   // Full-width line between this year's figures and past years
   separator: { height: 1, marginTop: BLOCK_GAP },
