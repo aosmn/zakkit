@@ -1,5 +1,6 @@
 import { useThemeColor } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
+import { G } from "@/constants/Gradients";
 import { useLanguage } from "@/context/LanguageContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
@@ -18,7 +19,7 @@ const FEATURES: {
     iconName: "percent",
     titleKey: "introFeature1Title",
     descKey: "introFeature1Desc",
-    gradient: ["#0D9488", "#0F766E"],
+    gradient: G.teal,
   },
   {
     iconName: "layers",
@@ -59,7 +60,7 @@ export default function IntroScreen() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       {/* Header gradient */}
       <LinearGradient
-        colors={isDark ? ["#0F2827", "#0D9488"] : ["#CCFBF1", "#0D9488"]}
+        colors={isDark ? ["#0D3C42", "#188694"] : ["#2DAEBF", "#136E7A"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -135,7 +136,7 @@ export default function IntroScreen() {
       >
         <Pressable onPress={handleGetStarted} style={styles.ctaBtn}>
           <LinearGradient
-            colors={["#0D9488", "#0F766E"]}
+            colors={G.tealCyan}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.ctaGradient}

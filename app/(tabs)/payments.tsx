@@ -7,6 +7,7 @@ import GradientButton from "@/components/shared/GradientButton";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
 import TourTarget from "@/components/tour/TourTarget";
 import { G } from "@/constants/Gradients";
+import { useColorScheme } from "@/components/useColorScheme";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { ZakahPayment } from "@/types";
@@ -29,6 +30,7 @@ function GroupHeader({ label }: { label: string }) {
 export default function PaymentsScreen() {
   const { state, deletePayment, calculation, closedYears } = useZakah();
   const { t } = useLanguage();
+  const isDark = useColorScheme() === "dark";
   const { baseCurrency } = state.priceSettings;
   const bg = useThemeColor({}, "background");
   const text = useThemeColor({}, "text");
@@ -102,7 +104,7 @@ export default function PaymentsScreen() {
                 label={t("pendingTotal")}
                 value={formatCurrency(pendingTotal, baseCurrency)}
                 iconName="clock"
-                gradient={G.amber}
+                gradient={isDark ? G.amberDark : G.amber}
                 dividerTop={false}
                 dividerBottom={completedPayments.length > 0}
               />
