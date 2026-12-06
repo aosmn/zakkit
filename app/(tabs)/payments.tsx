@@ -140,11 +140,14 @@ export default function PaymentsScreen() {
 
         <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {!hasAny && (
-            <EmptyState
-              message={t("noPayments")}
-              gradient={G.silverAlt}
-              icon="check-circle"
-            />
+            // Group headers bring their own top margin; the empty card needs one too
+            <View style={styles.empty}>
+              <EmptyState
+                message={t("noPayments")}
+                gradient={G.silverAlt}
+                icon="check-circle"
+              />
+            </View>
           )}
 
           {pendingPayments.length > 0 && (
@@ -221,4 +224,5 @@ const styles = StyleSheet.create({
   addBtn: { minHeight: 48, paddingVertical: 12, borderRadius: 12 },
   addBtnText: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
   list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 100 },
+  empty: { marginTop: BLOCK_GAP },
 });

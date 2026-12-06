@@ -339,7 +339,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
                 <Text
                   style={[
                     styles.toggleLabelText,
-                    { color: text, marginBottom: 8, textAlign: isRTL ? "right" : "left" },
+                    { color: text, marginBottom: 12, textAlign: isRTL ? "right" : "left" },
                   ]}
                 >
                   {isStoredAppData(pendingData)
@@ -419,21 +419,24 @@ const styles = StyleSheet.create({
   sheet: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    // Rows are 48pt with centred content, so a small top padding reads as ~20pt
+    paddingTop: 8,
     maxHeight: "70%",
     maxWidth: 540,
     width: "100%",
     alignSelf: "center",
   },
 
-  divider: { height: 1, marginVertical: 16 },
+  divider: { height: 1, marginVertical: 8 },
 
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 12,
+    // Every row the same height, so the gaps above and below dividers match
+    // and the link rows get a full tap target
+    minHeight: 48,
   },
   toggleLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
   toggleLabelText: { fontSize: 15, fontWeight: "500" },
