@@ -44,10 +44,19 @@ SIMPLE & CLEAN
 A focused, distraction-free interface with full dark mode support. No
 subscriptions, no hidden fees — completely free.
 
-### Release notes (1.1.0)
-Track zakah by year: close a year once it's fully paid to keep a record of
-what you owed and paid. Your data is now protected if saved data can't be
-read.
+### Release name (Play Console only, not shown to users)
+1.1.0 – First release
+
+### Release notes (1.1.0) — max 500 characters
+Welcome to Zakkit, the first release!
+• Calculate zakah on cash in any currency, gold and silver
+• See whether you're above nisab and how much is due
+• Log payments, including pending ones
+• Close a year once it's fully paid to keep a permanent record
+• Track zakah for each family member
+• A quick guided tour shows you around (replay it from the menu)
+• English and Arabic, light and dark mode
+Your data stays on your phone: no account, no ads, no tracking.
 
 ---
 
@@ -84,4 +93,12 @@ read.
 واجهة مركّزة وخالية من التشتيت مع دعم كامل للوضع الداكن. لا اشتراكات، ولا رسوم خفية — مجاني تماماً.
 
 ### ملاحظات الإصدار (1.1.0)
-تتبّع الزكاة حسب العام: أغلق العام بعد سداد زكاته بالكامل لتحتفظ بسجل لما وجب عليك وما دفعته. بياناتك الآن محمية إذا تعذّرت قراءة البيانات المحفوظة.
+أهلاً بك في زكّيت، الإصدار الأول!
+• احسب زكاة أموالك بأي عملة، والذهب والفضة
+• اعرف إن بلغت النصاب ومقدار الزكاة الواجبة
+• سجّل مدفوعاتك، بما فيها المعلّقة
+• أغلق العام بعد سداد زكاته بالكامل لتحتفظ بسجل دائم
+• تابع زكاة كل فرد من أفراد العائلة
+• جولة تعريفية سريعة ترشدك في التطبيق (يمكنك إعادتها من القائمة)
+• العربية والإنجليزية، والوضع الفاتح والداكن
+بياناتك تبقى على هاتفك: بلا حساب، ولا إعلانات، ولا تتبّع.

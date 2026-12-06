@@ -189,6 +189,9 @@ export default function AssetsScreen() {
   const [activeTab, setActiveTab] = useState<AssetTab>("balances");
   const [balancesGroupMode, setBalancesGroupMode] =
     useState<BalancesGroupMode>("currency");
+  // Where the section switcher sits in the scroll content, and whether it's scrolled past the top
+  const tabBarY = useRef(0);
+  const [tabBarPinned, setTabBarPinned] = useState(false);
   const [showTotals, setShowTotals] = useState<Record<AssetTab, boolean>>({
     balances: true,
     gold: true,
@@ -553,6 +556,47 @@ export default function AssetsScreen() {
     { key: "silver", label: t("silver"), icon: "disc", gradient: silverGradient },
   ];
 
+  function renderTabBar() {
+    return (
+      <View
+        style={[styles.tabBar, { backgroundColor: card }, cardShadow]}
+      >
+        {TAB_CONFIG.map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              style={styles.tabItem}
+              onPress={() => setActiveTab(tab.key)}
+            >
+              {active && (
+                <LinearGradient
+                  colors={tab.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              )}
+              <Feather
+                name={tab.icon}
+                size={16}
+                color={active ? "#fff" : muted}
+              />
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: active ? "#fff" : muted },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView
       edges={["top"]}
@@ -561,7 +605,8 @@ export default function AssetsScreen() {
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]}
+        onScroll={(e) => setTabBarPinned(e.nativeEvent.contentOffset.y >= tabBarY.current)}
+        scrollEventThrottle={16}
       >
         {/* Scrolling header: intro + callout + subtotals switch */}
         <View style={styles.inner}>
@@ -630,45 +675,13 @@ export default function AssetsScreen() {
           </Pressable>
         </View>
 
-        {/* Sticky tab bar */}
-        <View style={[styles.tabBarWrap, { backgroundColor: bg }]}>
+        {/* Section switcher. Pinned by the copy below once scrolled to the top */}
+        <View
+          style={[styles.tabBarWrap, { backgroundColor: bg }]}
+          onLayout={(e) => (tabBarY.current = e.nativeEvent.layout.y)}
+        >
           <TourTarget id="sections" style={styles.tabBarInner}>
-            <View
-              style={[styles.tabBar, { backgroundColor: card }, cardShadow]}
-            >
-              {TAB_CONFIG.map((tab) => {
-                const active = activeTab === tab.key;
-                return (
-                  <Pressable
-                    key={tab.key}
-                    style={styles.tabItem}
-                    onPress={() => setActiveTab(tab.key)}
-                  >
-                    {active && (
-                      <LinearGradient
-                        colors={tab.gradient}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        style={StyleSheet.absoluteFillObject}
-                      />
-                    )}
-                    <Feather
-                      name={tab.icon}
-                      size={16}
-                      color={active ? "#fff" : muted}
-                    />
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        { color: active ? "#fff" : muted },
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            {renderTabBar()}
           </TourTarget>
         </View>
 
@@ -680,6 +693,14 @@ export default function AssetsScreen() {
           <View style={styles.spacer} />
         </View>
       </ScrollView>
+
+      {/* Pinned switcher. A plain view rather than a ScrollView sticky header,
+          whose buttons stop receiving taps once stuck on Android's new architecture */}
+      {tabBarPinned && (
+        <View style={[styles.tabBarWrap, styles.tabBarPinned, { backgroundColor: bg }]}>
+          <View style={styles.tabBarInner}>{renderTabBar()}</View>
+        </View>
+      )}
 
       <AddCurrencyModal
         visible={showCurrencyModal}
@@ -785,6 +806,7 @@ const styles = StyleSheet.create({
   },
 
   // Sticky tab bar
+  tabBarPinned: { position: "absolute", top: 0, left: 0, right: 0 },
   tabBarWrap: {
     paddingHorizontal: 16,
     paddingVertical: 8,
