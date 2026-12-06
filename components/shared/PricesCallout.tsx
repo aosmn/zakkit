@@ -3,11 +3,14 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useThemeColor } from '@/components/Themed';
+import { useAccents } from '@/components/useAccents';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function PricesCallout() {
   const router = useRouter();
   const tint = useThemeColor({}, 'tint');
+  // Text and icons use the deeper teal in light mode so they stay readable on white
+  const link = useAccents().link;
   const muted = useThemeColor({}, 'muted');
   const { t, lang } = useLanguage();
   const isRTL = lang === 'ar';
@@ -18,13 +21,13 @@ export default function PricesCallout() {
       onPress={() => router.push('/prices')}
     >
       <View style={[styles.iconWrap, { backgroundColor: tint + '20' }]}>
-        <Feather name="sliders" size={14} color={tint} />
+        <Feather name="sliders" size={14} color={link} />
       </View>
       <View style={styles.textWrap}>
-        <Text style={[styles.title, { color: tint }]}>{t('pricesRates')}</Text>
+        <Text style={[styles.title, { color: link }]}>{t('pricesRates')}</Text>
         <Text style={[styles.desc, { color: muted }]}>{t('pricesCalloutDesc')}</Text>
       </View>
-      <Feather name={isRTL ? 'chevron-left' : 'chevron-right'} size={16} color={tint} />
+      <Feather name={isRTL ? 'chevron-left' : 'chevron-right'} size={16} color={link} />
     </Pressable>
   );
 }

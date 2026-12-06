@@ -2,6 +2,7 @@ import { useThemeColor } from "@/components/Themed";
 import CurrencyPickerSheet from "@/components/shared/CurrencyPickerSheet";
 import FormInput from "@/components/shared/FormInput";
 import GradientButton from "@/components/shared/GradientButton";
+import SheetDeleteAction from "@/components/shared/SheetDeleteAction";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { CurrencyHolding } from "@/types";
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export default function AddCurrencyModal({ visible, editing, onClose }: Props) {
-  const { addCurrencyHolding, updateCurrencyHolding, state } = useZakah();
+  const { addCurrencyHolding, updateCurrencyHolding, deleteCurrencyHolding, state } = useZakah();
   const { t } = useLanguage();
   const bg = useThemeColor({}, "card");
   const text = useThemeColor({}, "text");
@@ -131,11 +132,20 @@ export default function AddCurrencyModal({ visible, editing, onClose }: Props) {
                 onPress={handleSave}
                 style={styles.saveBtn}
               />
-              <Pressable onPress={onClose} style={styles.cancelBtn}>
-                <Text style={[styles.cancelText, { color: muted }]}>
-                  {t("cancel")}
-                </Text>
-              </Pressable>
+              {editing ? (
+                <SheetDeleteAction
+                  onDelete={() => {
+                    deleteCurrencyHolding(editing.id);
+                    onClose();
+                  }}
+                />
+              ) : (
+                <Pressable onPress={onClose} style={styles.cancelBtn}>
+                  <Text style={[styles.cancelText, { color: muted }]}>
+                    {t("cancel")}
+                  </Text>
+                </Pressable>
+              )}
             </Pressable>
           </KeyboardAvoidingView>
         </Pressable>

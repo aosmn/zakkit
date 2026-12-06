@@ -16,7 +16,7 @@ _Last updated: 2026-12-06, at commit `7e23471`. This file doubles as the handoff
 1. Update the release notes in `docs/Zakkit.md` (multi-select, backup reminder, backups now include everyone), then push.
 2. Production build: `npx eas-cli@latest build --platform android --profile production` (EAS bumps the version code; keep version 1.1.0). Upload the `.aab` to **Closed testing → Create new release**, then send for review with the listing changes from **Publishing overview**.
 3. Recruit testers (Google Group + opt-in link; LinkedIn/Reddit drafts were written in chat, not saved).
-4. UX review done (designer agent): simpler screens and tighter spacing, shown as before/after on a private design canvas, https://claude.ai/artifact/DF4FSgXjoduwcKErgEdPFH. Main proposals: drop the double top inset, one-row cards on phones (breakpoint 400 → 340 or large text), remove the subtotals switch and single-item totals, 48pt sentence-case buttons, light-mode contrast fixes. Not applied yet; waiting for the user to pick.
+4. Flat redesign is built (from the UX review on the private canvas https://claude.ai/artifact/DF4FSgXjoduwcKErgEdPFH, "flat list" column), with the user's tweaks: original section switcher kept, close-year note in a bordered card, subtotals as grey cards labelled "Subtotal (group)", outline tab icons. Checked on the phone in English, dark and light; Arabic and large text not yet checked.
 
 **User's phone (Samsung S22 Ultra, adb `R3CTB0153ZM`; also seen over Wi-Fi as `adb-R3CTB0153ZM-…`)**
 - Has a local **test build** of Zakkit (signed with the debug key), not the Play version. To install from Play, uninstall it first (signatures differ).
@@ -64,7 +64,7 @@ Hidden route (`href: null`):
 - `prices.tsx`: renders `PriceSettings`; reached from the options menu or the `PricesCallout` on the Assets tab
 
 ### Header
-Custom header on every tab: `HeaderTitle` (logo mark + name), `PersonSwitcher`, and a menu (bars) icon that opens `OptionsSheet`. The mark is transparent and per theme: `assets/images/mark-dark.png` (navy) on light, `mark-light.png` (white) on dark; no circle.
+Custom header on every tab (56pt; it owns the top safe-area inset, so screens use a plain `View`, not `SafeAreaView`): `HeaderTitle` (logo mark + name), `PersonSwitcher`, and a menu (bars) icon that opens `OptionsSheet`. The mark is transparent and per theme: `assets/images/mark-dark.png` (navy) on light, `mark-light.png` (white) on dark; no circle.
 
 ### Options menu (`components/shared/OptionsSheet.tsx`)
 - Language (EN / AR)
@@ -91,17 +91,18 @@ Custom header on every tab: `HeaderTitle` (logo mark + name), `PersonSwitcher`, 
 ### Assets Tab
 - Segmented switch between **Balances**, **Gold** and **Silver** (`AssetTab`). It is pinned by rendering a copy outside the ScrollView once scrolled past (`tabBarPinned`); `stickyHeaderIndices` was dropped because stuck headers stopped receiving taps on Android's new architecture
 - A `PricesCallout` linking to Prices (the old dismissable intro card was removed: the intro screen and tour cover it)
-- Per-section **subtotals switch** (full-width switch row) showing group totals and a grand total with zakah amount
+- Flat rows grouped under small uppercase headers (`GroupHeader`); a grey **"Subtotal (group)"** card appears only when a group has 2+ items; the page **Total** is a gradient card
 - Balances: `GroupByToggle` for grouping by currency or by label (or ungrouped)
 - Gold / Silver: grouped by purity, with gradient group headers and `GroupTotalRow` subtotals
 - Empty states per section with a gradient "add" button
-- Add / edit (tap) / delete (with `ConfirmDeleteSheet`) for all holdings
+- Add / edit (tap); delete from the edit sheet (`SheetDeleteAction`, confirm in place) or by long-press multi-select. No trash icon on rows
 - Currency selection via searchable `CurrencyPickerSheet` (25 currencies)
 
 ### Zakah Tab
-- **SummaryCard**: zakah due, total paid, remaining (or "fully paid"), nisab threshold with above/below status
+- **SummaryCard** (gradient hero): zakah due, total paid, remaining (or "fully paid"), nisab threshold with above/below status
 - **Close zakah year** button + hint below the SummaryCard (see Zakah Years)
-- **ZakahBreakdownCard**: cash & accounts by currency, gold, silver → total wealth and zakah amount
+- **ZakahBreakdownCard**: flat rows for currencies, gold, silver (each with its zakah in amber) and a bold total-wealth line
+- While the year can't be closed, a bordered info card says why; the Close button shows only when it can
 - **Past years** list (once a year is closed); tap a year to open `ClosedYearSheet`
 
 ### Zakah Years
@@ -121,7 +122,7 @@ Each person has one **open** zakah year; every logged payment belongs to it (`Pe
 ### Payments Tab
 - Log payments with amount, currency, optional note, date (native date picker / web `<input type="date">`), and **status** (completed / pending)
 - Shows the open zakah year's payments only (description changes once a year has been closed)
-- Listed in two groups: **Pending Payments** (with pending total) and **Completed Payments** (with total paid)
+- A **Paid | Pending** totals strip at the top, then two groups: **Pending Payments** and **Completed** (rows with a status dot). No page title: the tab names the screen
 - Tap to edit; delete with confirmation; haptic feedback on save
 - Scrollbar hidden on web
 
@@ -162,8 +163,12 @@ Each person has one **open** zakah year; every logged payment belongs to it (`Pe
 ### Dark / Light Mode
 - Toggle in the options menu; persisted in AsyncStorage `@zakah_theme`; overrides system setting (custom `useColorScheme`)
 
-### Narrow screens
-- `ListItem` and `GroupTotalRow` switch to a vertical layout on narrow screens so large numbers don't overflow
+### Layout and spacing
+- Flat list rows (`ListItem`): tinted icon circle, title/sub, amount; hairline divider inset past the icon; pressed and selected backgrounds. With very large text (`fontScale > 1.3`) the amount moves under the title
+- `constants/Spacing.ts`: one 16pt `BLOCK_GAP` between blocks on every screen, 16pt page padding
+- `Accents` in `constants/Colors.ts` (via `useAccents()`): per-theme link/amber/cyan/gold/silver/emerald/divider colours chosen for 4.5:1 contrast
+- Primary buttons are 48pt, sentence case ("+ Add balance", "+ Log payment")
+- Bottom tabs: outline icons (Feather dollar-sign, Ionicons calculator-outline, Feather check-circle) on a rounded pill when active
 
 ---
 
@@ -207,8 +212,10 @@ AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@za
 ### Shared (`components/shared/`)
 | Component | Purpose |
 |-----------|---------|
-| `ListItem` | Common row for currency, metal and payment items; vertical layout on narrow screens |
-| `GroupTotalRow` | Gradient subtotal / total row; vertical on narrow screens, RTL-aware |
+| `ListItem` | Flat row for currency, metal, payment and past-year items |
+| `GroupHeader` | Small uppercase section label |
+| `SheetDeleteAction` | "Delete item" with in-place confirmation, for edit sheets |
+| `GroupTotalRow` | `variant="subtotal"` grey card or `variant="total"` gradient card, RTL-aware |
 | `GroupByToggle` | Currency / label grouping toggle for balances |
 | `GradientButton` | Gradient primary / danger button |
 | `OptionsSheet` | Header menu: language, theme, prices link, backup & restore |

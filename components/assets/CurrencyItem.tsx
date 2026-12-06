@@ -1,23 +1,15 @@
 import ListItem from "@/components/shared/ListItem";
-import { CURRENCY_GRADIENTS, Gradient } from "@/constants/Gradients";
+import { useAccents } from "@/components/useAccents";
 import { useZakah } from "@/context/ZakahContext";
 import { CurrencyHolding } from "@/types";
 import { formatCurrency } from "@/utils/formatting";
 import { convertToBase } from "@/utils/zakahCalculations";
 import React from "react";
 
-function getIconGradient(seed: string): Gradient {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) {
-    h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
-  }
-  return CURRENCY_GRADIENTS[Math.abs(h) % CURRENCY_GRADIENTS.length];
-}
-
 interface Props {
   holding: CurrencyHolding;
   onPress: () => void;
-  onDelete: () => void;
+  last?: boolean;
   onLongPress?: () => void;
   selectionMode?: boolean;
   selected?: boolean;
@@ -26,7 +18,7 @@ interface Props {
 export default function CurrencyItem({
   holding,
   onPress,
-  onDelete,
+  last,
   onLongPress,
   selectionMode,
   selected,
@@ -40,7 +32,7 @@ export default function CurrencyItem({
     baseCurrency,
     state.exchangeRates,
   );
-  const gradient = getIconGradient(holding.label + holding.currency);
+  const accents = useAccents();
   const displayValue =
     holding.currency === baseCurrency
       ? formatCurrency(holding.amount, baseCurrency)
@@ -48,12 +40,11 @@ export default function CurrencyItem({
 
   return (
     <ListItem
-      icon={{ name: "briefcase", gradient }}
-      midStart={`${holding.label} · ${holding.currency}`}
+      icon={{ name: "briefcase", color: accents.cyan }}
+      midStart={holding.label}
       bottomStart={formatCurrency(holding.amount, holding.currency)}
       midEnd={displayValue}
-      onDelete={onDelete}
-      stripColors={gradient}
+      last={last}
       onPress={onPress}
       onLongPress={onLongPress}
       selectionMode={selectionMode}

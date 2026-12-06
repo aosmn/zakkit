@@ -1,5 +1,5 @@
 import ListItem from "@/components/shared/ListItem";
-import { useThemeColor } from "@/components/Themed";
+import { useAccents } from "@/components/useAccents";
 import { useLanguage } from "@/context/LanguageContext";
 import { ZakahPayment } from "@/types";
 import { formatCurrency, formatDate } from "@/utils/formatting";
@@ -9,6 +9,7 @@ interface Props {
   payment: ZakahPayment;
   onPress: () => void;
   onLongPress: () => void;
+  last?: boolean;
   selectionMode?: boolean;
   selected?: boolean;
 }
@@ -17,21 +18,24 @@ export default function PaymentItem({
   payment,
   onPress,
   onLongPress,
+  last,
   selectionMode,
   selected,
 }: Props) {
   const { t, lang } = useLanguage();
   const isPending = payment.status === "pending";
-  const tint = useThemeColor({}, "tint");
-  const amber = "#D97706";
+  const accents = useAccents();
+  const color = isPending ? accents.amber : accents.link;
+  const date = formatDate(payment.paidAt, lang);
 
   return (
     <ListItem
-      topStart={formatDate(payment.paidAt, lang)}
-      midStart={payment.note ?? undefined}
+      dot={{ color, label: isPending ? t("statusPending") : t("statusCompleted") }}
+      midStart={payment.note || date}
+      bottomStart={payment.note ? date : undefined}
       midEnd={formatCurrency(payment.amountDisplayCurrency, payment.currency)}
-      midEndColor={isPending ? amber : tint}
-      accentColor={isPending ? amber : tint}
+      midEndColor={color}
+      last={last}
       onPress={onPress}
       onLongPress={onLongPress}
       selectionMode={selectionMode}

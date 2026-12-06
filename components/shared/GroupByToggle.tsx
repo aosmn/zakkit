@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/components/Themed";
+import { BLOCK_GAP } from "@/constants/Spacing";
 import { useLanguage } from "@/context/LanguageContext";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -8,8 +9,7 @@ interface Props {
 }
 
 export default function GroupByToggle({ value, onChange }: Props) {
-  const { t, lang } = useLanguage();
-  const isRTL = lang === "ar";
+  const { t } = useLanguage();
   const muted = useThemeColor({}, "muted");
   const border = useThemeColor({}, "border");
   const chromeText = useThemeColor({}, "chromeText");
@@ -34,6 +34,9 @@ export default function GroupByToggle({ value, onChange }: Props) {
               key={mode}
               style={[styles.seg, active && { backgroundColor: card }]}
               onPress={() => onChange(mode)}
+              hitSlop={{ top: 3, bottom: 3 }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
             >
               <Text
                 style={[styles.segText, { color: active ? chromeText : muted }]}
@@ -51,9 +54,8 @@ export default function GroupByToggle({ value, onChange }: Props) {
 const styles = StyleSheet.create({
   row: {
     alignItems: "center",
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 16,
+    gap: 12,
+    marginTop: BLOCK_GAP,
   },
   label: {
     fontSize: 13,
@@ -66,8 +68,9 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   seg: {
-    paddingVertical: 7,
-    paddingHorizontal: 20,
+    minHeight: 38,
+    justifyContent: "center",
+    paddingHorizontal: 16,
     borderRadius: 20,
     overflow: "hidden",
   },

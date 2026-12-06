@@ -31,8 +31,11 @@ export default function SummaryCard() {
     zakahDueBaseCurrency > 0
       ? Math.min(totalPaidBaseCurrency / zakahDueBaseCurrency, 1)
       : 0;
-  const shadowColor = isDark ? "#000" : "#2DAEBF";
-  const shadowOpacity = isDark ? 0.5 : 0.4;
+  const shadowColor = isDark ? "#000" : "#0E7490";
+  const shadowOpacity = 0.25;
+  // Secondary text: slightly dimmed on the dark gradient; solid white on the brighter
+  // light-mode gradient, where dimmed white falls below 4.5:1
+  const soft = { color: isDark ? "rgba(255,255,255,0.85)" : "#fff" };
   const gradient = isDark ? G.tealCyanDark : G.tealCyan;
 
   return (
@@ -42,25 +45,7 @@ export default function SummaryCard() {
       end={{ x: 1, y: 0 }}
       style={[styles.card, { shadowColor, shadowOpacity }]}
     >
-      <View style={styles.titleRow}>
-        <LinearGradient
-          colors={
-            isWeb
-              ? ["rgba(255,255,255,0.28)", "rgba(255,255,255,0.08)"]
-              : G.tealCyan
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.iconWrap}
-        >
-          <Feather
-            name={isPaid ? "check-circle" : "trending-up"}
-            size={16}
-            color="#fff"
-          />
-        </LinearGradient>
-        <Text style={styles.title}>{t("zakahSummary")}</Text>
-      </View>
+      <Text style={[styles.title, soft]}>{t("zakahSummary")}</Text>
 
       {/* Hero: zakah due */}
       <Text
@@ -80,7 +65,7 @@ export default function SummaryCard() {
       </Text>
 
       {/* Progress label + bar */}
-      <Text style={styles.progressLabel}>
+      <Text style={[styles.progressLabel, soft]}>
         {isPaid
           ? t("fullyPaid")
           : `${Math.round(progress * 100)}% ${t("paid")}`}
@@ -97,7 +82,7 @@ export default function SummaryCard() {
       {/* Sub rows: paid (left) + remaining (right) */}
       <View style={styles.subRow}>
         <View style={styles.subCol}>
-          <Text style={styles.rowLabel}>{t("totalPaid")}</Text>
+          <Text style={[styles.rowLabel, soft]}>{t("totalPaid")}</Text>
           <Text
             style={[
               styles.rowValue,
@@ -117,6 +102,7 @@ export default function SummaryCard() {
           <Text
             style={[
               styles.rowLabel,
+              soft,
               {
                 textAlign: isRTL ? "left" : "right",
                 marginStart: !isWeb ? "auto" : 0,
@@ -144,31 +130,16 @@ export default function SummaryCard() {
 
       {/* Nisab */}
       <View style={styles.nisabRow}>
-        <Text style={styles.nisabLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text style={[styles.nisabLabel, soft]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t("nisabThreshold")}:{" "}
           {formatCurrency(nisabValueBaseCurrency, baseCurrency)}
         </Text>
-        {isAboveNisab ? (
-          <LinearGradient
-            colors={["#38CCDE", "#84CC16"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.nisabBadge}
-          >
-            <Feather name="check-circle" size={11} color="#fff" />
-            <Text style={styles.nisabBadgeText}>{t("aboveNisab")}</Text>
-          </LinearGradient>
-        ) : (
-          <LinearGradient
-            colors={G.tealDark}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.nisabBadge}
-          >
-            <Feather name="x-circle" size={11} color="#fff" />
-            <Text style={styles.nisabBadgeText}>{t("belowNisab")}</Text>
-          </LinearGradient>
-        )}
+        <View style={styles.nisabBadge}>
+          <Feather name={isAboveNisab ? "check" : "x"} size={12} color="#fff" />
+          <Text style={styles.nisabBadgeText}>
+            {isAboveNisab ? t("aboveNisab") : t("belowNisab")}
+          </Text>
+        </View>
       </View>
     </LinearGradient>
   );
@@ -177,35 +148,17 @@ export default function SummaryCard() {
 const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
-    padding: 24,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 16,
-    elevation: 10,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 20,
-  },
-  iconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    padding: 20,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
     elevation: 4,
   },
   title: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.9)",
     textTransform: "uppercase",
     letterSpacing: 0.8,
+    marginBottom: 4,
   },
   heroLabel: {
     fontSize: 13,
@@ -214,9 +167,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   heroValue: {
-    fontSize: 42,
+    fontSize: 40,
     fontFamily: "Inter_800ExtraBold",
-    marginBottom: 14,
+    marginBottom: 12,
   },
   progressLabelRow: {
     flexDirection: "row",
@@ -227,14 +180,13 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
-    color: "rgba(255,255,255,0.85)",
     marginBottom: 6,
   },
   progressTrack: {
     height: 6,
     borderRadius: 3,
     backgroundColor: "rgba(255,255,255,0.2)",
-    marginBottom: 16,
+    marginBottom: 12,
     overflow: "hidden",
   },
   progressFill: { height: 6, borderRadius: 3 },
@@ -243,7 +195,6 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.85)",
   },
   rowValue: {
     fontSize: 16,
@@ -255,29 +206,29 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 16,
-    paddingTop: 14,
+    marginTop: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.15)",
   },
   nisabLabel: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.75)",
     marginEnd: 8,
   },
   nisabBadge: {
     flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 100,
+    backgroundColor: "rgba(255,255,255,0.18)",
   },
   nisabBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: "Inter_600SemiBold",
     color: "#fff",
   },

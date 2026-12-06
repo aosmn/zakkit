@@ -29,15 +29,15 @@ export const en = {
   emptyBalancesTitle: "Track Your Cash & Accounts",
   emptyBalancesDesc:
     "Add bank accounts, cash savings, or any currency balance to calculate Zakah on your liquid assets.",
-  addBalanceItem: "+ Add Balance",
+  addBalanceItem: "+ Add balance",
   emptyGoldTitle: "Track Your Gold Holdings",
   emptyGoldDesc:
     "Add your gold items by weight and purity (24k, 22k, 21k, 18k, etc.) to calculate their value and Zakah.",
-  addGoldItem: "+ Add Gold Item",
+  addGoldItem: "+ Add gold",
   emptySilverTitle: "Track Your Silver Holdings",
   emptySilverDesc:
     "Add your silver items by weight and purity to calculate their value and Zakah obligation.",
-  addSilverItem: "+ Add Silver Item",
+  addSilverItem: "+ Add silver",
 
   // Overview screen
   balancesByCurrency: "Balances by Currency",
@@ -61,7 +61,7 @@ export const en = {
   aboveNisab: "Above Nisab",
   belowNisab: "Below Nisab",
   nisabBasedOn: "Based on {{grams}}g of 24k gold",
-  wealthBreakdown: "Wealth Breakdown",
+  wealthBreakdown: "Wealth breakdown",
   currencies: "Currencies",
   totalWealth: "Total Wealth",
   zakahSummary: "Your Zakah",
@@ -73,7 +73,7 @@ export const en = {
 
   // Payments screen
   payments: "Payments",
-  logPayment: "+ Log Payment",
+  logPayment: "+ Log payment",
   noPayments: "No zakah payments logged yet.",
 
   // Payments screen
@@ -271,6 +271,10 @@ export const en = {
   selectAll: "Select all",
   deleteSelected: "Delete {{n}} selected",
   selectedItems: "{{n}} selected items",
+  subtotal: "Subtotal",
+  paidTotal: "Paid",
+  deleteItem: "Delete item",
+  deleteThisItem: "Delete this item?",
 };
 
 export const ar: typeof en = {
@@ -540,6 +544,10 @@ export const ar: typeof en = {
   selectAll: "تحديد الكل",
   deleteSelected: "حذف {{n}} محدد",
   selectedItems: "العناصر المحددة ({{n}})",
+  subtotal: "المجموع الفرعي",
+  paidTotal: "المدفوع",
+  deleteItem: "حذف العنصر",
+  deleteThisItem: "حذف هذا العنصر؟",
 };
 
 export type TranslationKey = keyof typeof en;

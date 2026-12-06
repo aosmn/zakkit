@@ -9,10 +9,12 @@ import SelectionBar from "@/components/shared/SelectionBar";
 import { useSelection } from "@/hooks/useSelection";
 import GradientButton from "@/components/shared/GradientButton";
 import GroupByToggle from "@/components/shared/GroupByToggle";
+import GroupHeader from "@/components/shared/GroupHeader";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
 import PricesCallout from "@/components/shared/PricesCallout";
 import TourTarget from "@/components/tour/TourTarget";
 import { G } from "@/constants/Gradients";
+import { BLOCK_GAP, PAGE_PADDING } from "@/constants/Spacing";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { CurrencyHolding, MetalHolding } from "@/types";
@@ -27,71 +29,15 @@ import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 type BalancesGroupMode = null | "currency" | "label";
 type AssetTab = "balances" | "gold" | "silver";
-
-function ToggleSwitch({
-  value,
-  onValueChange,
-}: {
-  value: boolean;
-  onValueChange: (v: boolean) => void;
-}) {
-  const { lang } = useLanguage();
-  const isRTL = lang === "ar";
-  const onPos = isRTL ? 3 : 24;
-  const offPos = isRTL ? 24 : 3;
-
-  const thumbPos = useRef(new Animated.Value(value ? onPos : offPos)).current;
-  const trackColor = useRef(new Animated.Value(value ? 1 : 0)).current;
-
-  useEffect(() => {
-    Animated.spring(thumbPos, {
-      toValue: value ? onPos : offPos,
-      useNativeDriver: false,
-      bounciness: 4,
-      speed: 20,
-    }).start();
-    Animated.timing(trackColor, {
-      toValue: value ? 1 : 0,
-      duration: 180,
-      useNativeDriver: false,
-    }).start();
-  }, [value]);
-
-  const bg = trackColor.interpolate({
-    inputRange: [0, 1],
-    outputRange: [G.silver[0], G.tealDark[0]],
-  });
-
-  return (
-    <Pressable onPress={() => onValueChange(!value)}>
-      <Animated.View style={[styles.toggleTrack, { backgroundColor: bg }]}>
-        <Animated.View style={[styles.toggleThumb, { left: thumbPos }]} />
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-function GroupHeader({ label }: { label: string }) {
-  const muted = useThemeColor({}, "muted");
-  const border = useThemeColor({}, "border");
-  return (
-    <View style={styles.groupHeaderRow}>
-      <Text style={[styles.groupHeaderText, { color: muted }]}>{label}</Text>
-      <View style={[styles.groupHeaderLine, { backgroundColor: border }]} />
-    </View>
-  );
-}
 
 function SectionEmptyCard({
   gradient,
@@ -128,7 +74,7 @@ function SectionEmptyCard({
           },
         ]}
       >
-        <Feather name={icon} size={40} color="#fff" />
+        <Feather name={icon} size={32} color="#fff" />
       </LinearGradient>
       <Text style={[styles.emptyTitle, { color: text }]}>{title}</Text>
       <Text style={[styles.emptyDesc, { color: muted }]}>{description}</Text>
@@ -146,21 +92,18 @@ function SectionEmptyCard({
 export default function AssetsScreen() {
   const {
     state,
-    deleteCurrencyHolding,
-    deleteMetalHolding,
     deleteCurrencyHoldings,
     deleteMetalHoldings,
   } = useZakah();
   const { t, lang } = useLanguage();
   const bg = useThemeColor({}, "background");
   const card = useThemeColor({}, "card");
-  const tint = useThemeColor({}, "tint");
   const text = useThemeColor({}, "text");
   const muted = useThemeColor({}, "muted");
-  const border = useThemeColor({}, "border");
-  const chromeText = useThemeColor({}, "chromeText");
   const isDark = useColorScheme() === "dark";
   const goldGradient = G.gold;
+  // Deeper start so the white label passes contrast
+  const goldButtonGradient: [string, string] = ["#8C6F35", G.gold[1]];
   const silverGradient = isDark ? G.silverDark : G.silverAlt;
 
   // Modals
@@ -174,12 +117,6 @@ export default function AssetsScreen() {
   );
   const [editingMetal, setEditingMetal] = useState<MetalHolding | undefined>();
 
-  // Delete confirmation
-  const [deleteCurrency, setDeleteCurrency] = useState<
-    CurrencyHolding | undefined
-  >();
-  const [deleteMetal, setDeleteMetal] = useState<MetalHolding | undefined>();
-
   // Tabs & grouping
   const [activeTab, setActiveTab] = useState<AssetTab>("balances");
 
@@ -192,11 +129,6 @@ export default function AssetsScreen() {
   // Where the section switcher sits in the scroll content, and whether it's scrolled past the top
   const tabBarY = useRef(0);
   const [tabBarPinned, setTabBarPinned] = useState(false);
-  const [showTotals, setShowTotals] = useState<Record<AssetTab, boolean>>({
-    balances: true,
-    gold: true,
-    silver: true,
-  });
 
   function openAddGold() {
     setMetalModalType("gold");
@@ -244,17 +176,17 @@ export default function AssetsScreen() {
       .map(([groupKey, items]) => ({ groupKey, items }));
   }
 
-  function renderCurrencyItem(h: CurrencyHolding) {
+  function renderCurrencyItem(h: CurrencyHolding, i: number, list: CurrencyHolding[]) {
     return (
       <CurrencyItem
         key={h.id}
         holding={h}
+        last={i === list.length - 1}
         onPress={() => {
           if (selection.active) return selection.toggle(h.id);
           setEditingCurrency(h);
           setShowCurrencyModal(true);
         }}
-        onDelete={() => setDeleteCurrency(h)}
         onLongPress={() => selection.toggle(h.id)}
         selectionMode={selection.active}
         selected={selection.selected.has(h.id)}
@@ -262,13 +194,13 @@ export default function AssetsScreen() {
     );
   }
 
-  function renderMetalItem(h: MetalHolding) {
+  function renderMetalItem(h: MetalHolding, i: number, list: MetalHolding[]) {
     return (
       <GoldSilverItem
         key={h.id}
         holding={h}
+        last={i === list.length - 1}
         onPress={() => (selection.active ? selection.toggle(h.id) : openEditMetal(h))}
-        onDelete={() => setDeleteMetal(h)}
         onLongPress={() => selection.toggle(h.id)}
         selectionMode={selection.active}
         selected={selection.selected.has(h.id)}
@@ -324,9 +256,9 @@ export default function AssetsScreen() {
             <View key={currency}>
               <GroupHeader label={currency} />
               {items.map(renderCurrencyItem)}
-              {showTotals[activeTab] && (
+              {items.length > 1 && (
                 <GroupTotalRow
-                  label={`${currency} · ${t("total")}`}
+                  label={`${t("subtotal")} (${currency})`}
                   value={formatCurrency(totalAmount, currency)}
                   rightSub={
                     currency !== baseCurrency
@@ -334,7 +266,6 @@ export default function AssetsScreen() {
                       : undefined
                   }
                   zakah={`${t("zakahColon")} ${formatCurrency(totalAmount * ZAKAH_RATE, currency)}`}
-                  gradient={G.subtotal}
                 />
               )}
             </View>
@@ -355,12 +286,11 @@ export default function AssetsScreen() {
             <View key={label}>
               <GroupHeader label={label} />
               {items.map(renderCurrencyItem)}
-              {showTotals[activeTab] && (
+              {items.length > 1 && (
                 <GroupTotalRow
-                  label={`${label} · ${t("total")}`}
+                  label={`${t("subtotal")} (${label})`}
                   value={formatCurrency(totalBase, baseCurrency)}
                   zakah={`${t("zakahColon")} ${formatCurrency(totalBase * ZAKAH_RATE, baseCurrency)}`}
-                  gradient={G.subtotal}
                 />
               )}
             </View>
@@ -376,7 +306,7 @@ export default function AssetsScreen() {
       <>
         {sortedBalances.length > 0 && (
           <GradientButton
-            label={t("addItem")}
+            label={t("addBalanceItem")}
             onPress={() => {
               setEditingCurrency(undefined);
               setShowCurrencyModal(true);
@@ -388,7 +318,9 @@ export default function AssetsScreen() {
         )}
 
         {/* Grouping control */}
-        <GroupByToggle value={balancesGroupMode} onChange={toggleBalancesGroup} />
+        {sortedBalances.length > 0 && (
+          <GroupByToggle value={balancesGroupMode} onChange={toggleBalancesGroup} />
+        )}
 
         {sortedBalances.length === 0 ? (
           <SectionEmptyCard
@@ -409,8 +341,7 @@ export default function AssetsScreen() {
               label={t("total")}
               value={formatCurrency(currenciesTotalBase, baseCurrency)}
               zakah={`${t("zakahColon")} ${formatCurrency(currenciesTotalBase * ZAKAH_RATE, baseCurrency)}`}
-              iconName="trending-up"
-              gradient={G.tealCyan}
+              variant="total"
             />
           </>
         )}
@@ -423,9 +354,9 @@ export default function AssetsScreen() {
       <>
         {sortedGold.length > 0 && (
           <GradientButton
-            label={t("addItem")}
+            label={t("addGoldItem")}
             onPress={openAddGold}
-            colors={goldGradient}
+            colors={goldButtonGradient}
             style={styles.addBtnFull}
             textStyle={styles.addBtnText}
           />
@@ -460,13 +391,12 @@ export default function AssetsScreen() {
                 <View key={groupKey}>
                   <GroupHeader label={groupKey} />
                   {items.map(renderMetalItem)}
-                  {showTotals[activeTab] && (
+                  {items.length > 1 && (
                     <GroupTotalRow
-                      label={`${groupKey} · ${t("total")}`}
+                      label={`${t("subtotal")} (${groupKey})`}
                       sub={formatWeight(totalWeight, lang)}
                       value={formatCurrency(totalValue, baseCurrency)}
                       zakah={`${t("zakahColon")} ${formatWeight(totalWeight * ZAKAH_RATE, lang)}`}
-                      gradient={G.subtotal}
                     />
                   )}
                 </View>
@@ -477,8 +407,7 @@ export default function AssetsScreen() {
               sub={`${formatWeight(goldPureTotalWeight, lang)} ${t("eq24k")}`}
               value={formatCurrency(goldTotalValue, baseCurrency)}
               zakah={`${t("zakahColon")} ${formatWeight(goldPureTotalWeight * ZAKAH_RATE, lang)} ${t("eq24k")}`}
-              iconName="trending-up"
-              gradient={G.tealCyan}
+              variant="total"
             />
           </>
         )}
@@ -491,7 +420,7 @@ export default function AssetsScreen() {
       <>
         {sortedSilver.length > 0 && (
           <GradientButton
-            label={t("addItem")}
+            label={t("addSilverItem")}
             onPress={openAddSilver}
             colors={silverGradient}
             style={styles.addBtnFull}
@@ -522,12 +451,11 @@ export default function AssetsScreen() {
                 <View key={groupKey}>
                   <GroupHeader label={groupKey} />
                   {items.map(renderMetalItem)}
-                  {showTotals[activeTab] && (
+                  {items.length > 1 && (
                     <GroupTotalRow
-                      label={`${groupKey} · ${t("total")}`}
+                      label={`${t("subtotal")} (${groupKey})`}
                       sub={formatWeight(totalWeight, lang)}
                       value={formatCurrency(totalValue, baseCurrency)}
-                      gradient={G.subtotal}
                     />
                   )}
                 </View>
@@ -538,8 +466,7 @@ export default function AssetsScreen() {
               sub={formatWeight(silverPureTotalWeight, lang)}
               value={formatCurrency(silverTotalValue, baseCurrency)}
               zakah={`${t("zakahColon")} ${formatCurrency(silverTotalValue * ZAKAH_RATE, baseCurrency)}`}
-              iconName="trending-up"
-              gradient={G.tealCyan}
+              variant="total"
             />
           </>
         )}
@@ -617,44 +544,18 @@ export default function AssetsScreen() {
   }
 
   return (
-    <SafeAreaView
-      edges={["top"]}
-      style={[styles.safe, { backgroundColor: bg }]}
-    >
+    <View style={[styles.safe, { backgroundColor: bg }]}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
         onScroll={(e) => setTabBarPinned(e.nativeEvent.contentOffset.y >= tabBarY.current)}
         scrollEventThrottle={16}
       >
-        {/* Scrolling header: prices callout + subtotals switch */}
-        <View style={styles.inner}>
-          <TourTarget id="prices" style={{ marginBottom: 16 }}>
+        {/* Scrolling header: prices callout */}
+        <View style={styles.innerTop}>
+          <TourTarget id="prices">
             <PricesCallout />
           </TourTarget>
-
-          <Pressable
-            style={[
-              styles.switchRow,
-              { backgroundColor: bg, borderColor: border },
-            ]}
-            onPress={() =>
-              setShowTotals((prev) => ({
-                ...prev,
-                [activeTab]: !prev[activeTab],
-              }))
-            }
-          >
-            <ToggleSwitch
-              value={showTotals[activeTab]}
-              onValueChange={(v) =>
-                setShowTotals((prev) => ({ ...prev, [activeTab]: v }))
-              }
-            />
-            <Text style={[styles.switchLabel, { color: text }]}>
-              {t("totals")}
-            </Text>
-          </Pressable>
         </View>
 
         {/* Section switcher. Pinned by the copy below once scrolled to the top */}
@@ -668,7 +569,7 @@ export default function AssetsScreen() {
         </View>
 
         {/* Section content */}
-        <View style={styles.inner}>
+        <View style={styles.innerContent}>
           {activeTab === "balances" && renderBalancesContent()}
           {activeTab === "gold" && renderGoldContent()}
           {activeTab === "silver" && renderSilverContent()}
@@ -714,76 +615,30 @@ export default function AssetsScreen() {
         onConfirm={deleteSelected}
         onCancel={() => setConfirmBulkDelete(false)}
       />
-      <ConfirmDeleteSheet
-        visible={!!deleteCurrency}
-        itemName={deleteCurrency?.label}
-        onConfirm={() => {
-          if (deleteCurrency) deleteCurrencyHolding(deleteCurrency.id);
-          setDeleteCurrency(undefined);
-        }}
-        onCancel={() => setDeleteCurrency(undefined)}
-      />
-      <ConfirmDeleteSheet
-        visible={!!deleteMetal}
-        itemName={deleteMetal?.label}
-        onConfirm={() => {
-          if (deleteMetal) deleteMetalHolding(deleteMetal.id);
-          setDeleteMetal(undefined);
-        }}
-        onCancel={() => setDeleteMetal(undefined)}
-      />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { flexGrow: 1 },
-  inner: {
-    padding: 16,
+  // Callout block; the switcher's own 8pt band completes the 16pt gap below it
+  innerTop: {
+    paddingHorizontal: PAGE_PADDING,
+    paddingTop: 12,
+    paddingBottom: BLOCK_GAP - 8,
+    maxWidth: 860,
+    width: "100%",
+    alignSelf: "center",
+  },
+  innerContent: {
+    paddingHorizontal: PAGE_PADDING,
+    paddingTop: BLOCK_GAP - 8,
     maxWidth: 860,
     width: "100%",
     alignSelf: "center",
   },
   spacer: { height: 90 },
-
-  // Intro card
-
-  // Subtotals switch
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.07,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  switchLabel: { fontSize: 15, fontFamily: "Inter_500Medium" },
-  toggleTrack: {
-    width: 50,
-    height: 28,
-    borderRadius: 14,
-  },
-  toggleThumb: {
-    position: "absolute",
-    top: 3,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
 
   // Sticky tab bar
   tabBarPinned: { position: "absolute", top: 0, left: 0, right: 0 },
@@ -815,53 +670,20 @@ const styles = StyleSheet.create({
   tabLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
 
   // Add button
-  addBtnFull: {
-    paddingVertical: 16,
-    borderRadius: 12,
-    marginTop: 10,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  addBtnText: {
-    fontSize: 17,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-
-
-  // Group header with line
-  groupHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 14,
-    marginBottom: 8,
-  },
-  groupHeaderText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    marginRight: 8,
-    letterSpacing: 0.5,
-  },
-  groupHeaderLine: { flex: 1, height: 1 },
+  addBtnFull: { minHeight: 48, paddingVertical: 12, borderRadius: 12 },
+  addBtnText: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
 
   // Rich empty state card
   emptyCard: {
     borderRadius: 20,
-    padding: 32,
+    padding: 24,
     alignItems: "center",
-    marginTop: 16,
-    marginBottom: 4,
+    marginTop: BLOCK_GAP - 8,
   },
   emptyIconWrap: {
-    width: 100,
-    height: 100,
-    borderRadius: 24,
+    width: 72,
+    height: 72,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
@@ -890,31 +712,4 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     color: "#fff",
   },
-
-  // Unused remnants kept for safe removal
-  togglePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    overflow: "hidden",
-  },
-  togglePillText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  sectionHeader: { marginBottom: 12, marginTop: 4 },
-  sectionTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 2,
-  },
-  sectionTitle: { fontSize: 22, fontFamily: "Inter_700Bold", flexShrink: 1 },
-  sectionDesc: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
-    marginBottom: 4,
-  },
-  sectionRight: { flexDirection: "row", alignItems: "center", gap: 8 },
 });

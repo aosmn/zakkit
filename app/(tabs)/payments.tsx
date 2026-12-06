@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/components/Themed";
+import { useAccents } from "@/components/useAccents";
 import AddPaymentModal from "@/components/payments/AddPaymentModal";
 import PaymentItem from "@/components/payments/PaymentItem";
 import ConfirmDeleteSheet from "@/components/shared/ConfirmDeleteSheet";
@@ -6,24 +7,47 @@ import SelectionBar from "@/components/shared/SelectionBar";
 import { useSelection } from "@/hooks/useSelection";
 import EmptyState from "@/components/shared/EmptyState";
 import GradientButton from "@/components/shared/GradientButton";
-import GroupTotalRow from "@/components/shared/GroupTotalRow";
+import GroupHeader from "@/components/shared/GroupHeader";
 import TourTarget from "@/components/tour/TourTarget";
 import { G } from "@/constants/Gradients";
+import { BLOCK_GAP, PAGE_PADDING } from "@/constants/Spacing";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { ZakahPayment } from "@/types";
 import { formatCurrency } from "@/utils/formatting";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-function GroupHeader({ label }: { label: string }) {
+// Paid and pending totals in one quiet strip at the top of the list
+function TotalsStrip({ paid, pending }: { paid: string; pending?: string }) {
+  const { t } = useLanguage();
+  const text = useThemeColor({}, "text");
   const muted = useThemeColor({}, "muted");
+  const card = useThemeColor({}, "card");
   const border = useThemeColor({}, "border");
+  const accents = useAccents();
   return (
-    <View style={styles.groupHeaderRow}>
-      <Text style={[styles.groupHeaderText, { color: muted }]}>{label}</Text>
-      <View style={[styles.groupHeaderLine, { backgroundColor: border }]} />
+    <View style={[styles.strip, { backgroundColor: card, borderColor: border }]}>
+      <View style={styles.stripHalf}>
+        <Text style={[styles.stripLabel, { color: muted }]}>{t("paidTotal")}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.stripValue, { color: text }]}>
+          {paid}
+        </Text>
+      </View>
+      {pending != null && (
+        <>
+          <View style={[styles.stripDivider, { backgroundColor: border }]} />
+          <View style={styles.stripHalf}>
+            <View style={styles.stripLabelRow}>
+              <View style={[styles.stripDot, { backgroundColor: accents.amber }]} />
+              <Text style={[styles.stripLabel, { color: muted }]}>{t("statusPending")}</Text>
+            </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.stripValue, { color: text }]}>
+              {pending}
+            </Text>
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -33,7 +57,6 @@ export default function PaymentsScreen() {
   const { t } = useLanguage();
   const { baseCurrency } = state.priceSettings;
   const bg = useThemeColor({}, "background");
-  const text = useThemeColor({}, "text");
   const muted = useThemeColor({}, "muted");
 
   const [showModal, setShowModal] = useState(false);
@@ -66,27 +89,49 @@ export default function PaymentsScreen() {
 
   const hasAny = state.payments.length > 0;
 
-  return (
-    <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: bg }]}>
-      <View style={styles.pageWrap}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: text }]}>{t("tabPayments")}</Text>
-          <Text style={[styles.headerDesc, { color: muted }]}>{closedYears.length > 0 ? t("currentYearPayments") : t("paymentsDesc")}</Text>
-        </View>
+  function renderPayment(item: ZakahPayment, i: number, list: ZakahPayment[]) {
+    return (
+      <PaymentItem
+        key={item.id}
+        payment={item}
+        last={i === list.length - 1}
+        onPress={() => (selection.active ? selection.toggle(item.id) : openEdit(item))}
+        onLongPress={() => selection.toggle(item.id)}
+        selectionMode={selection.active}
+        selected={selection.selected.has(item.id)}
+      />
+    );
+  }
 
-        <TourTarget id="log" style={styles.addBtnWrap}>
-        <GradientButton
-          label={t("logPayment")}
-          onPress={() => {
-            setEditingPayment(undefined);
-            setShowModal(true);
-          }}
-          colors={G.tealCyan}
-          style={styles.addBtn}
-          textStyle={styles.addBtnText}
-        />
-        </TourTarget>
+  return (
+    <View style={[styles.safe, { backgroundColor: bg }]}>
+      <View style={styles.pageWrap}>
+        <View style={styles.top}>
+          {/* The tab already names the screen; say which year once there are past years */}
+          {closedYears.length > 0 && (
+            <Text style={[styles.desc, { color: muted }]}>{t("currentYearPayments")}</Text>
+          )}
+
+          {hasAny && (
+            <TotalsStrip
+              paid={formatCurrency(calculation.totalPaidBaseCurrency, baseCurrency)}
+              pending={pendingPayments.length > 0 ? formatCurrency(pendingTotal, baseCurrency) : undefined}
+            />
+          )}
+
+          <TourTarget id="log">
+            <GradientButton
+              label={t("logPayment")}
+              onPress={() => {
+                setEditingPayment(undefined);
+                setShowModal(true);
+              }}
+              colors={G.tealCyan}
+              style={styles.addBtn}
+              textStyle={styles.addBtnText}
+            />
+          </TourTarget>
+        </View>
 
         <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {!hasAny && (
@@ -97,53 +142,17 @@ export default function PaymentsScreen() {
             />
           )}
 
-          {/* Pending section */}
           {pendingPayments.length > 0 && (
             <>
               <GroupHeader label={t("pendingPayments")} />
-              {pendingPayments.map((item) => (
-                <PaymentItem
-                  key={item.id}
-                  payment={item}
-                  onPress={() => (selection.active ? selection.toggle(item.id) : openEdit(item))}
-                  onLongPress={() => selection.toggle(item.id)}
-                  selectionMode={selection.active}
-                  selected={selection.selected.has(item.id)}
-                />
-              ))}
-              <GroupTotalRow
-                label={t("pendingTotal")}
-                value={formatCurrency(pendingTotal, baseCurrency)}
-                iconName="clock"
-                gradient={G.subtotal}
-                iconGradient={G.amber}
-                dividerTop={false}
-                dividerBottom={completedPayments.length > 0}
-              />
+              {pendingPayments.map(renderPayment)}
             </>
           )}
 
-          {/* Completed section */}
           {completedPayments.length > 0 && (
             <>
               <GroupHeader label={t("completedPayments")} />
-              {completedPayments.map((item) => (
-                <PaymentItem
-                  key={item.id}
-                  payment={item}
-                  onPress={() => (selection.active ? selection.toggle(item.id) : openEdit(item))}
-                  onLongPress={() => selection.toggle(item.id)}
-                  selectionMode={selection.active}
-                  selected={selection.selected.has(item.id)}
-                />
-              ))}
-              <GroupTotalRow
-                label={t("totalPaid")}
-                value={formatCurrency(calculation.totalPaidBaseCurrency, baseCurrency)}
-                iconName="credit-card"
-                gradient={G.subtotal}
-                dividerTop={false}
-              />
+              {completedPayments.map(renderPayment)}
             </>
           )}
         </ScrollView>
@@ -173,7 +182,7 @@ export default function PaymentsScreen() {
         onConfirm={deleteSelected}
         onCancel={() => setConfirmBulkDelete(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -186,46 +195,24 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 8,
-  },
-  headerTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
-  headerDesc: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  addBtnWrap: {
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 16,
-  },
-  addBtn: {
-    paddingVertical: 16,
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  addBtnText: {
-    fontSize: 17,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  list: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 100 },
-  groupHeaderRow: {
+  top: { paddingHorizontal: PAGE_PADDING, paddingTop: 12, gap: BLOCK_GAP },
+  desc: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  strip: { flexDirection: "row", borderRadius: 12, borderWidth: 1 },
+  stripHalf: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 14,
-    marginBottom: 8,
+    justifyContent: "space-between",
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
-  groupHeaderText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    marginRight: 8,
-    letterSpacing: 0.5,
-  },
-  groupHeaderLine: { flex: 1, height: 1 },
+  stripDivider: { width: 1 },
+  stripLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  stripDot: { width: 6, height: 6, borderRadius: 3 },
+  stripLabel: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  stripValue: { fontSize: 16, fontFamily: "Inter_700Bold", flexShrink: 1 },
+  addBtn: { minHeight: 48, paddingVertical: 12, borderRadius: 12 },
+  addBtnText: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
+  list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 100 },
 });

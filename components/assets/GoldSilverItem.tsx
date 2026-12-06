@@ -1,6 +1,5 @@
-import { useColorScheme } from "@/components/useColorScheme";
+import { useAccents } from "@/components/useAccents";
 import ListItem from "@/components/shared/ListItem";
-import { G } from "@/constants/Gradients";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { MetalHolding } from "@/types";
@@ -12,7 +11,7 @@ import React from "react";
 interface Props {
   holding: MetalHolding;
   onPress: () => void;
-  onDelete: () => void;
+  last?: boolean;
   onLongPress?: () => void;
   selectionMode?: boolean;
   selected?: boolean;
@@ -21,14 +20,14 @@ interface Props {
 export default function GoldSilverItem({
   holding,
   onPress,
-  onDelete,
+  last,
   onLongPress,
   selectionMode,
   selected,
 }: Props) {
   const { state } = useZakah();
   const { lang } = useLanguage();
-  const isDark = useColorScheme() === "dark";
+  const accents = useAccents();
   const {
     goldPricePerGram,
     silverPricePerGram,
@@ -45,23 +44,17 @@ export default function GoldSilverItem({
         )
       : silverValue(holding, silverPricePerGram);
 
-  const gradient =
-    holding.type === "gold"
-      ? G.gold
-      : isDark
-        ? G.silverDark
-        : G.silver;
+  const color = holding.type === "gold" ? accents.gold : accents.silver;
   const iconName: React.ComponentProps<typeof Feather>["name"] =
     holding.type === "gold" ? "star" : "disc";
 
   return (
     <ListItem
-      icon={{ name: iconName, gradient }}
+      icon={{ name: iconName, color }}
       midStart={holding.label}
       bottomStart={`${formatWeight(holding.weightGrams, lang)} · ${formatPurity(holding.purity, holding.purityUnit)}`}
       midEnd={formatCurrency(valueBase, baseCurrency)}
-      onDelete={onDelete}
-      stripColors={gradient}
+      last={last}
       onPress={onPress}
       onLongPress={onLongPress}
       selectionMode={selectionMode}

@@ -35,3 +35,30 @@ export default {
     chromeText: "#F1F5F9",
   },
 };
+
+// Accent colours for text and icons on the page background, chosen per theme so
+// they keep at least 4.5:1 contrast (the lighter dark-mode shades fail on white)
+export const Accents = {
+  light: {
+    link: "#0E7490",
+    amber: "#B45309",
+    cyan: "#0E7490",
+    gold: "#8C6F35",
+    silver: "#64748B",
+    emerald: "#047857",
+    divider: "rgba(0,0,0,0.08)",
+    pressed: "rgba(0,0,0,0.04)",
+    selected: "rgba(14,116,144,0.10)",
+  },
+  dark: {
+    link: "#3EC6D8",
+    amber: "#F59E0B",
+    cyan: "#22D3EE",
+    gold: "#D4A95A",
+    silver: "#CBD5E1",
+    emerald: "#34D399",
+    divider: "rgba(255,255,255,0.08)",
+    pressed: "rgba(255,255,255,0.05)",
+    selected: "rgba(62,198,216,0.12)",
+  },
+};

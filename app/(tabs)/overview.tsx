@@ -3,23 +3,31 @@ import CloseYearModal from "@/components/summary/CloseYearModal";
 import SummaryCard from "@/components/summary/SummaryCard";
 import ZakahBreakdownCard from "@/components/summary/ZakahBreakdownCard";
 import GradientButton from "@/components/shared/GradientButton";
+import GroupHeader from "@/components/shared/GroupHeader";
 import ListItem from "@/components/shared/ListItem";
 import TourTarget from "@/components/tour/TourTarget";
 import { useThemeColor } from "@/components/Themed";
+import { useColorScheme } from "@/components/useColorScheme";
+import { useAccents } from "@/components/useAccents";
 import { G } from "@/constants/Gradients";
+import { BLOCK_GAP, PAGE_PADDING } from "@/constants/Spacing";
+import { Feather } from "@expo/vector-icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { ClosedZakahYear } from "@/types";
 import { formatCurrency, formatDate } from "@/utils/formatting";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ZakahScreen() {
   const bg = useThemeColor({}, "background");
   const muted = useThemeColor({}, "muted");
-  const border = useThemeColor({}, "border");
-  const success = useThemeColor({}, "success");
+  const accents = useAccents();
+  const card = useThemeColor({}, "card");
+  const isDark = useColorScheme() === "dark";
+  // The theme's light border is too faint on the light background
+  const themeBorder = useThemeColor({}, "border");
+  const calloutBorder = isDark ? themeBorder : "#E5E7EB";
   const { t, lang } = useLanguage();
   const { calculation, state, closedYears, closeYearBlocker } = useZakah();
   const { baseCurrency } = state.priceSettings;
@@ -39,53 +47,60 @@ export default function ZakahScreen() {
         : t("closeYearReady");
 
   return (
-    <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: bg }]}>
+    <View style={[styles.safe, { backgroundColor: bg }]}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.inner}>
-          <TourTarget id="summary" style={{ marginBottom: 14 }}>
+          <TourTarget id="summary">
             <SummaryCard />
           </TourTarget>
 
           {/* Close the open zakah year once everything due is paid */}
+          {/* While the year can't be closed, say why instead of showing a disabled button */}
           <TourTarget id="close" style={styles.closeSection}>
-            <GradientButton
-              label={t("closeYear")}
-              onPress={() => setShowClose(true)}
-              colors={G.tealCyan}
-              disabled={closeYearBlocker !== null}
-              style={styles.closeBtn}
-            />
-            <Text style={[styles.closeHint, { color: muted }]}>{closeHint}</Text>
+            {closeYearBlocker === null ? (
+              <>
+                <GradientButton
+                  label={t("closeYear")}
+                  onPress={() => setShowClose(true)}
+                  colors={G.tealCyan}
+                  style={styles.closeBtn}
+                  textStyle={styles.closeBtnText}
+                />
+                <Text style={[styles.closeHint, { color: muted }]}>{closeHint}</Text>
+              </>
+            ) : (
+              <View style={[styles.infoRow, { backgroundColor: card, borderColor: calloutBorder }]}>
+                <Feather name="info" size={16} color={muted} style={styles.infoIcon} />
+                <Text style={[styles.infoText, { color: muted }]}>{closeHint}</Text>
+              </View>
+            )}
           </TourTarget>
 
           <ZakahBreakdownCard />
 
           {closedYears.length > 0 && (
             <>
-              <View style={styles.groupHeaderRow}>
-                <Text style={[styles.groupHeaderText, { color: muted }]} accessibilityRole="header">
-                  {t("pastYears")}
-                </Text>
-                <View style={[styles.groupHeaderLine, { backgroundColor: border }]} />
-              </View>
-              {closedYears.map((year) => (
-                <ListItem
-                  key={year.id}
-                  icon={{ name: "check-circle", gradient: G.emerald }}
-                  topStart={t("closedOn", { date: formatDate(year.closedAt, lang) })}
-                  midStart={year.name}
-                  midEnd={formatCurrency(year.totalPaid, year.baseCurrency)}
-                  bottomStart={
-                    year.overpaid > 0
-                      ? t("overpaidBy", { amount: formatCurrency(year.overpaid, year.baseCurrency) })
-                      : year.isAboveNisab
-                        ? undefined
-                        : t("belowNisab")
-                  }
-                  accentColor={success}
-                  onPress={() => setViewingYear(year)}
-                />
-              ))}
+              <GroupHeader label={t("pastYears")} />
+              {closedYears.map((year, i) => {
+                const note =
+                  year.overpaid > 0
+                    ? t("overpaidBy", { amount: formatCurrency(year.overpaid, year.baseCurrency) })
+                    : year.isAboveNisab
+                      ? undefined
+                      : t("belowNisab");
+                const closed = t("closedOn", { date: formatDate(year.closedAt, lang) });
+                return (
+                  <ListItem
+                    key={year.id}
+                    icon={{ name: "check-circle", color: accents.emerald }}
+                    midStart={year.name}
+                    bottomStart={note ? `${closed} · ${note}` : closed}
+                    midEnd={formatCurrency(year.totalPaid, year.baseCurrency)}
+                    last={i === closedYears.length - 1}
+                    onPress={() => setViewingYear(year)}
+                  />
+                );
+              })}
             </>
           )}
 
@@ -95,7 +110,7 @@ export default function ZakahScreen() {
 
       <CloseYearModal visible={showClose} onClose={() => setShowClose(false)} />
       <ClosedYearSheet year={viewingYear} onClose={() => setViewingYear(undefined)} />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -103,31 +118,24 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { flexGrow: 1 },
   inner: {
-    padding: 16,
+    paddingHorizontal: PAGE_PADDING,
+    paddingTop: 12,
     maxWidth: 860,
     width: "100%",
     alignSelf: "center",
   },
-  closeSection: { marginBottom: 18 },
-  closeBtn: { borderRadius: 12, paddingVertical: 14 },
+  closeSection: { marginTop: BLOCK_GAP },
+  closeBtn: { minHeight: 48, paddingVertical: 12, borderRadius: 12 },
+  closeBtnText: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
   closeHint: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
     marginTop: 8,
   },
-  groupHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 14,
-    marginBottom: 8,
-  },
-  groupHeaderText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    marginEnd: 8,
-    letterSpacing: 0.5,
-  },
-  groupHeaderLine: { flex: 1, height: 1 },
+  // Callout card explaining why the year can't be closed yet
+  infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: 12, borderWidth: 1 },
+  infoIcon: { marginTop: 1 },
+  infoText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
   spacer: { height: 90 },
 });

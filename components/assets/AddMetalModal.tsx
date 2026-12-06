@@ -1,6 +1,7 @@
 import { useThemeColor } from "@/components/Themed";
 import FormInput from "@/components/shared/FormInput";
 import GradientButton from "@/components/shared/GradientButton";
+import SheetDeleteAction from "@/components/shared/SheetDeleteAction";
 import PickerRow from "@/components/shared/PickerRow";
 import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
@@ -45,7 +46,7 @@ export default function AddMetalModal({
   editing,
   onClose,
 }: Props) {
-  const { addMetalHolding, updateMetalHolding } = useZakah();
+  const { addMetalHolding, updateMetalHolding, deleteMetalHolding } = useZakah();
   const { t } = useLanguage();
   const bg = useThemeColor({}, "card");
   const text = useThemeColor({}, "text");
@@ -163,11 +164,20 @@ export default function AddMetalModal({
               onPress={handleSave}
               style={styles.saveBtn}
             />
-            <Pressable onPress={onClose} style={styles.cancelBtn}>
-              <Text style={[styles.cancelText, { color: muted }]}>
-                {t("cancel")}
-              </Text>
-            </Pressable>
+            {editing ? (
+              <SheetDeleteAction
+                onDelete={() => {
+                  deleteMetalHolding(editing.id);
+                  onClose();
+                }}
+              />
+            ) : (
+              <Pressable onPress={onClose} style={styles.cancelBtn}>
+                <Text style={[styles.cancelText, { color: muted }]}>
+                  {t("cancel")}
+                </Text>
+              </Pressable>
+            )}
           </Pressable>
         </KeyboardAvoidingView>
       </Pressable>

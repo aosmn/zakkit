@@ -1,4 +1,6 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -25,11 +27,10 @@ import { useLanguage } from "@/context/LanguageContext";
 const MAX_WIDTH = 860;
 
 // ─── Tab bar icon ────────────────────────────────────────────────────────────
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>["name"];
-  color: string;
-}) {
-  return <FontAwesome size={22} style={{ marginBottom: -3 }} {...props} />;
+// Thin outline icons, matching the header and list icons
+function TabBarIcon({ name, color }: { name: "assets" | "zakah" | "payments"; color: string }) {
+  if (name === "zakah") return <Ionicons name="calculator-outline" size={22} color={color} />;
+  return <Feather name={name === "assets" ? "dollar-sign" : "check-circle"} size={21} color={color} />;
 }
 
 // ─── Header title ─────────────────────────────────────────────────────────────
@@ -55,7 +56,7 @@ function HeaderTitle({ color }: { color: string }) {
 
 const headerStyles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", gap: 8 },
-  icon: { width: 36, height: 36 },
+  icon: { width: 30, height: 30 },
   text: { fontSize: 17, fontFamily: "Inter_700Bold" },
 });
 
@@ -91,7 +92,8 @@ function CustomTabBar({ state, descriptors, navigation }: TabBarProps) {
     const { options } = descriptors[route.key];
     const isFocused = state.index === index;
     const label = options.title ?? route.name;
-    const iconColor = isFocused ? tint : tabIconDefault;
+    // Light teal fails contrast on white, so light mode uses the deeper teal
+    const iconColor = isFocused ? (scheme === "dark" ? tint : "#0E7490") : tabIconDefault;
 
     const onPress = () => {
       const event = navigation.emit({
@@ -212,10 +214,12 @@ const tabStyles = StyleSheet.create({
     gap: 4,
     paddingBottom: 4,
   },
+  // Rounded pill behind the active icon (clipped so the corners stay round on Android)
   iconWrap: {
-    width: 44,
-    height: 30,
-    borderRadius: 15,
+    width: 56,
+    height: 32,
+    borderRadius: 16,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -272,7 +276,12 @@ function TabLayoutContent() {
             <PersonSwitcher />
           </TourTarget>
           <TourTarget id={["menu", "backup"]}>
-            <Pressable onPress={() => setOptionsVisible(true)} hitSlop={8}>
+            <Pressable
+              onPress={() => setOptionsVisible(true)}
+              style={layoutStyles.menuBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t("tourMenuTitle")}
+            >
               <FontAwesome name="bars" size={20} color={chromeText} />
             </Pressable>
           </TourTarget>
@@ -306,7 +315,7 @@ function TabLayoutContent() {
           options={{
             title: t("tabAssets"),
             tabBarIcon: ({ color }) => (
-              <TabBarIcon name="dollar" color={color} />
+              <TabBarIcon name="assets" color={color} />
             ),
           }}
         />
@@ -315,7 +324,7 @@ function TabLayoutContent() {
           options={{
             title: t("tabZakah"),
             tabBarIcon: ({ color }) => (
-              <TabBarIcon name="calculator" color={color} />
+              <TabBarIcon name="zakah" color={color} />
             ),
           }}
         />
@@ -324,7 +333,7 @@ function TabLayoutContent() {
           options={{
             title: t("tabPayments"),
             tabBarIcon: ({ color }) => (
-              <TabBarIcon name="check-circle" color={color} />
+              <TabBarIcon name="payments" color={color} />
             ),
           }}
         />
@@ -352,12 +361,14 @@ const layoutStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    height: 68,
+    paddingStart: 16,
+    paddingEnd: 4,
+    height: 56,
   },
   headerRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 4,
   },
+  menuBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });
