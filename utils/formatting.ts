@@ -23,9 +23,11 @@ export function formatWeight(grams: number, lang?: string): string {
   return `${formatNumber(grams, 2)}${unit}`;
 }
 
-export function formatDate(isoString: string): string {
+export function formatDate(isoString: string, lang: 'en' | 'ar' = 'en'): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  // Arabic: Gregorian calendar and Western digits, matching how amounts are shown
+  const locale = lang === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-US';
+  return date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 export function formatPurity(purity: number, unit: 'karats' | 'percentage'): string {

@@ -12,14 +12,14 @@ interface Props {
 }
 
 export default function PaymentItem({ payment, onPress, onLongPress }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const isPending = payment.status === "pending";
   const tint = useThemeColor({}, "tint");
   const amber = "#D97706";
 
   return (
     <ListItem
-      topStart={formatDate(payment.paidAt)}
+      topStart={formatDate(payment.paidAt, lang)}
       midStart={payment.note ?? undefined}
       midEnd={formatCurrency(payment.amountDisplayCurrency, payment.currency)}
       midEndColor={isPending ? amber : tint}

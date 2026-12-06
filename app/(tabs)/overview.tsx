@@ -19,7 +19,7 @@ export default function ZakahScreen() {
   const muted = useThemeColor({}, "muted");
   const border = useThemeColor({}, "border");
   const success = useThemeColor({}, "success");
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { calculation, state, closedYears, closeYearBlocker } = useZakah();
   const { baseCurrency } = state.priceSettings;
 
@@ -27,7 +27,9 @@ export default function ZakahScreen() {
   const [viewingYear, setViewingYear] = useState<ClosedZakahYear | undefined>();
 
   const closeHint =
-    closeYearBlocker === "pending"
+    closeYearBlocker === "empty"
+      ? t("closeYearBlockedEmpty")
+      : closeYearBlocker === "pending"
       ? t("closeYearBlockedPending")
       : closeYearBlocker === "unpaid"
         ? t("closeYearBlockedUnpaid", {
@@ -67,7 +69,7 @@ export default function ZakahScreen() {
                 <ListItem
                   key={year.id}
                   icon={{ name: "check-circle", gradient: G.emerald }}
-                  topStart={t("closedOn", { date: formatDate(year.closedAt) })}
+                  topStart={t("closedOn", { date: formatDate(year.closedAt, lang) })}
                   midStart={year.name}
                   midEnd={formatCurrency(year.totalPaid, year.baseCurrency)}
                   bottomStart={

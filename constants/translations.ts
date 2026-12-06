@@ -106,6 +106,7 @@ export const en = {
 
   // Prices screen
   language: "Language",
+  colorMode: "Color Mode",
   baseCurrencySection: "Base Currency",
   baseCurrencyDesc: "All values are converted to this currency",
   baseCurrencyLabel: "BASE CURRENCY",
@@ -233,6 +234,7 @@ export const en = {
   closeYearDesc:
     "This saves this year's figures and payments, then starts a new zakah year with no payments. It can't be undone.",
   closeYearReady: "All zakah for this year is paid. Close the year to start a new one.",
+  closeYearBlockedEmpty: "Add your assets to start tracking this zakah year.",
   closeYearBlockedPending: "Complete or delete pending payments before closing this year.",
   closeYearBlockedUnpaid: "Pay the remaining {{amount}} to close this year.",
   yearName: "Year name",
@@ -351,6 +353,7 @@ export const ar: typeof en = {
 
   // Prices screen
   language: "اللغة",
+  colorMode: "المظهر",
   baseCurrencySection: "العملة الأساسية",
   baseCurrencyDesc: "يتم تحويل جميع القيم إلى هذه العملة",
   baseCurrencyLabel: "العملة الأساسية",
@@ -475,6 +478,7 @@ export const ar: typeof en = {
   closeYearDesc:
     "سيتم حفظ أرقام هذا العام ومدفوعاته، ثم يبدأ عام زكاة جديد بدون مدفوعات. لا يمكن التراجع عن ذلك.",
   closeYearReady: "تم دفع زكاة هذا العام بالكامل. أغلق العام لبدء عام جديد.",
+  closeYearBlockedEmpty: "أضف أصولك لبدء تتبّع عام الزكاة هذا.",
   closeYearBlockedPending: "أكمل المدفوعات المعلّقة أو احذفها قبل إغلاق هذا العام.",
   closeYearBlockedUnpaid: "ادفع المتبقي {{amount}} لإغلاق هذا العام.",
   yearName: "اسم العام",

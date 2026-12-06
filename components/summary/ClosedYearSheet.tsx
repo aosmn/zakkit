@@ -17,7 +17,7 @@ const noop = () => {};
 // Read-only view of a closed zakah year: the figures frozen when it was
 // closed, and the payments made during it.
 export default function ClosedYearSheet({ year, onClose }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
 
   const bg = useThemeColor({}, "card");
@@ -49,7 +49,7 @@ export default function ClosedYearSheet({ year, onClose }: Props) {
             {year.name}
           </Text>
           <Text style={[styles.subtitle, { color: muted }]}>
-            {t("closedOn", { date: formatDate(year.closedAt) })}
+            {t("closedOn", { date: formatDate(year.closedAt, lang) })}
           </Text>
 
           <ScrollView showsVerticalScrollIndicator={false}>

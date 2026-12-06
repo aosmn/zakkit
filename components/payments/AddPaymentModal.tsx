@@ -32,7 +32,7 @@ export default function AddPaymentModal({ visible, editing, onClose }: Props) {
   const { logPayment, updatePayment, deletePayment, state } = useZakah();
   const { baseCurrency } = state.priceSettings;
 
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const bg = useThemeColor({}, "card");
   const text = useThemeColor({}, "text");
   const tint = useThemeColor({}, "tint");
@@ -144,7 +144,7 @@ export default function AddPaymentModal({ visible, editing, onClose }: Props) {
           onPress={() => setShowDatePicker((v) => !v)}
         >
           <Text style={[styles.currencyCode, { color: text }]}>
-            {formatDate(paidAt.toISOString())}
+            {formatDate(paidAt.toISOString(), lang)}
           </Text>
           <Text style={[styles.chevron, { color: muted }]}>▾</Text>
         </Pressable>

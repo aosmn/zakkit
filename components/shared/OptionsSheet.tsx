@@ -251,7 +251,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
                   color={muted}
                 />
                 <Text style={[styles.toggleLabelText, { color: text }]}>
-                  Color Mode
+                  {t("colorMode")}
                 </Text>
               </View>
               <View style={styles.pills}>
