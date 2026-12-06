@@ -60,13 +60,13 @@ export default function IntroScreen() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       {/* Header gradient */}
       <LinearGradient
-        colors={isDark ? ["#0D3C42", "#188694"] : ["#2DAEBF", "#136E7A"]}
+        colors={isDark ? ["#1B2D4F", "#2D5C78"] : ["#2D5C78", "#27406B"]} // the logo's steel blue → navy
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
       >
         <Image
-          source={require("@/assets/images/icon.png")}
+          source={require("@/assets/images/mark-light.png")}
           style={styles.logoWrap}
         />
         <Text style={[styles.appName, { textAlign: isRTL ? "center" : "center" }]}>
@@ -164,10 +164,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   logoWrap: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    marginBottom: 4,
+    width: 88,
+    height: 88,
+    marginBottom: 8,
   },
   appName: {
     fontSize: 24,

@@ -3,7 +3,7 @@ export type Gradient = [string, string];
 export const G = {
   teal: ["#136e7a", "#188694"] as Gradient, // icon navy → icon teal
   tealDeep: ["#0d3c42", "#156c77"] as Gradient, // icon navy → icon teal
-  tealCyan: ["#0E7490", "#06B6D4"] as Gradient, // vibrant teal → cyan (light mode)
+  tealCyan: ["#0E7490", "#0891B2"] as Gradient, // deep teal → cyan-600: main buttons, white text stays readable
   tealCyanDark: ["#164E63", "#0891B2"] as Gradient, // deep cyan-900 → cyan-600 (dark mode)
   tealGrand: ["#0F766E", "#0D9488"] as Gradient, // overview grand total
   tealDark: ["#0D3347", "#111827"] as Gradient, // overview total rows

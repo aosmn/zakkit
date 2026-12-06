@@ -21,7 +21,6 @@ import { useClientOnlyValue } from "@/components/useClientOnlyValue";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { useLanguage } from "@/context/LanguageContext";
-import { LinearGradient } from "expo-linear-gradient";
 
 const MAX_WIDTH = 860;
 
@@ -40,28 +39,13 @@ function HeaderTitle({ color }: { color: string }) {
   const isDark = colorScheme === "dark";
   return (
     <View style={headerStyles.container}>
-      {isDark ? (
-        <LinearGradient
-          colors={["#FFFFFF", "#FFEDD5"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={headerStyles.iconWrapDark}
-        >
-          <Image
-            source={require("@/assets/images/icon.png")}
-            style={headerStyles.icon}
-            resizeMode="contain"
-          />
-        </LinearGradient>
-      ) : (
-        <View style={headerStyles.iconWrap}>
-          <Image
-            source={require("@/assets/images/icon.png")}
-            style={headerStyles.icon}
-            resizeMode="contain"
-          />
-        </View>
-      )}
+      {/* White mark on the dark header, navy mark on the light one */}
+      <Image
+        source={isDark ? require("@/assets/images/mark-light.png") : require("@/assets/images/mark-dark.png")}
+        style={headerStyles.icon}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
       <Text style={[headerStyles.text, { color }]}>
         {lang === "ar" ? "زكّيت" : "Zakkit"}
       </Text>
@@ -71,15 +55,7 @@ function HeaderTitle({ color }: { color: string }) {
 
 const headerStyles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconWrap: { borderRadius: 24, overflow: "hidden" },
-  iconWrapDark: {
-    borderRadius: 24,
-    overflow: "hidden",
-    padding: 4,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-  },
-  icon: { width: 40, height: 40, borderRadius: 20 },
+  icon: { width: 36, height: 36 },
   text: { fontSize: 17, fontFamily: "Inter_700Bold" },
 });
 

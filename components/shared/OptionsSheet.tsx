@@ -359,7 +359,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
                     </Text>
                   </Pressable>
                   <Pressable
-                    style={[styles.backupBtn, { backgroundColor: danger }]}
+                    style={[styles.backupBtn, { backgroundColor: BTN_DANGER }]}
                     onPress={confirmImport}
                   >
                     <Text style={styles.backupBtnText}>{t("replaceBtn")}</Text>
@@ -369,7 +369,7 @@ export default function OptionsSheet({ visible, onClose }: Props) {
             ) : (
               <View style={styles.backupButtons}>
                 <Pressable
-                  style={[styles.backupBtn, { backgroundColor: tint }]}
+                  style={[styles.backupBtn, { backgroundColor: BTN_PRIMARY }]}
                   onPress={handleExport}
                 >
                   <Text style={styles.backupBtnText}>{t("exportBtn")}</Text>
@@ -404,6 +404,10 @@ export default function OptionsSheet({ visible, onClose }: Props) {
     </Modal>
   );
 }
+
+// Solid button colours with at least 4.5:1 contrast against white text, in both themes
+const BTN_PRIMARY = "#0E7490"; // cyan-700, 5.4:1
+const BTN_DANGER = "#DC2626"; // red-600, 4.8:1
 
 const styles = StyleSheet.create({
   overlay: {
