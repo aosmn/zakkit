@@ -129,7 +129,9 @@ export default function TourOverlay() {
             <Text style={[styles.title, { color: text }]} accessibilityRole="header">
               {t(step.titleKey)}
             </Text>
-            <Text style={[styles.body, { color: muted }]}>{t(step.bodyKey)}</Text>
+            <Text style={[styles.body, { color: muted }]}>
+              {t(Platform.OS === "web" && step.webBodyKey ? step.webBodyKey : step.bodyKey)}
+            </Text>
 
             <View style={styles.actions}>
               <Pressable onPress={finish} hitSlop={8} accessibilityRole="button" style={styles.textBtn}>

@@ -5,6 +5,8 @@ import AddMetalModal from "@/components/assets/AddMetalModal";
 import CurrencyItem from "@/components/assets/CurrencyItem";
 import GoldSilverItem from "@/components/assets/GoldSilverItem";
 import ConfirmDeleteSheet from "@/components/shared/ConfirmDeleteSheet";
+import SelectionBar from "@/components/shared/SelectionBar";
+import { useSelection } from "@/hooks/useSelection";
 import GradientButton from "@/components/shared/GradientButton";
 import GroupByToggle from "@/components/shared/GroupByToggle";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
@@ -143,7 +145,13 @@ function SectionEmptyCard({
 }
 
 export default function AssetsScreen() {
-  const { state, deleteCurrencyHolding, deleteMetalHolding } = useZakah();
+  const {
+    state,
+    deleteCurrencyHolding,
+    deleteMetalHolding,
+    deleteCurrencyHoldings,
+    deleteMetalHoldings,
+  } = useZakah();
   const { t, lang } = useLanguage();
   const bg = useThemeColor({}, "background");
   const card = useThemeColor({}, "card");
@@ -187,6 +195,11 @@ export default function AssetsScreen() {
 
   // Tabs & grouping
   const [activeTab, setActiveTab] = useState<AssetTab>("balances");
+
+  // Multi-select within the current section; switching section or person clears it
+  const selection = useSelection();
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  useEffect(() => selection.clear(), [activeTab, state]);
   const [balancesGroupMode, setBalancesGroupMode] =
     useState<BalancesGroupMode>("currency");
   // Where the section switcher sits in the scroll content, and whether it's scrolled past the top
@@ -250,10 +263,14 @@ export default function AssetsScreen() {
         key={h.id}
         holding={h}
         onPress={() => {
+          if (selection.active) return selection.toggle(h.id);
           setEditingCurrency(h);
           setShowCurrencyModal(true);
         }}
         onDelete={() => setDeleteCurrency(h)}
+        onLongPress={() => selection.toggle(h.id)}
+        selectionMode={selection.active}
+        selected={selection.selected.has(h.id)}
       />
     );
   }
@@ -263,8 +280,11 @@ export default function AssetsScreen() {
       <GoldSilverItem
         key={h.id}
         holding={h}
-        onPress={() => openEditMetal(h)}
+        onPress={() => (selection.active ? selection.toggle(h.id) : openEditMetal(h))}
         onDelete={() => setDeleteMetal(h)}
+        onLongPress={() => selection.toggle(h.id)}
+        selectionMode={selection.active}
+        selected={selection.selected.has(h.id)}
       />
     );
   }
@@ -556,6 +576,18 @@ export default function AssetsScreen() {
     { key: "silver", label: t("silver"), icon: "disc", gradient: silverGradient },
   ];
 
+  const sectionIds = (
+    activeTab === "balances" ? sortedBalances : activeTab === "gold" ? sortedGold : sortedSilver
+  ).map((h) => h.id);
+
+  function deleteSelected() {
+    const ids = [...selection.selected];
+    if (activeTab === "balances") deleteCurrencyHoldings(ids);
+    else deleteMetalHoldings(ids);
+    setConfirmBulkDelete(false);
+    selection.clear();
+  }
+
   function renderTabBar() {
     return (
       <View
@@ -702,6 +734,18 @@ export default function AssetsScreen() {
         </View>
       )}
 
+      {selection.active && (
+        <View style={styles.selectionWrap}>
+          <SelectionBar
+            count={selection.selected.size}
+            total={sectionIds.length}
+            onSelectAll={() => selection.selectAll(sectionIds)}
+            onDelete={() => setConfirmBulkDelete(true)}
+            onCancel={selection.clear}
+          />
+        </View>
+      )}
+
       <AddCurrencyModal
         visible={showCurrencyModal}
         editing={editingCurrency}
@@ -714,6 +758,12 @@ export default function AssetsScreen() {
         onClose={() => setShowMetalModal(false)}
       />
 
+      <ConfirmDeleteSheet
+        visible={confirmBulkDelete}
+        itemName={t("selectedItems", { n: selection.selected.size })}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmBulkDelete(false)}
+      />
       <ConfirmDeleteSheet
         visible={!!deleteCurrency}
         itemName={deleteCurrency?.label}
@@ -807,6 +857,7 @@ const styles = StyleSheet.create({
 
   // Sticky tab bar
   tabBarPinned: { position: "absolute", top: 0, left: 0, right: 0 },
+  selectionWrap: { position: "absolute", top: 0, left: 0, right: 0, maxWidth: 860, width: "100%", alignSelf: "center" },
   tabBarWrap: {
     paddingHorizontal: 16,
     paddingVertical: 8,

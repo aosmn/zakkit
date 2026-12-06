@@ -1,4 +1,5 @@
 import { G } from "@/constants/Gradients";
+import { useColorScheme } from "@/components/useColorScheme";
 import { useLanguage } from "@/context/LanguageContext";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -45,6 +46,8 @@ export default function GroupTotalRow({
   const isVertical = vertical ?? width < VERTICAL_BREAKPOINT;
   const { lang } = useLanguage();
   const isRTL = lang === "ar";
+  // Hairline that stays visible on dark cards
+  const dividerColor = useColorScheme() === "dark" ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.08)";
   const isWeb = Platform.OS === "web";
   const enforceRTLStylesForWeb = isRTL && isWeb;
 
@@ -123,7 +126,7 @@ export default function GroupTotalRow({
 
   return (
     <>
-      {dividerTop && <View style={styles.divider} />}
+      {dividerTop && <View style={[styles.divider, { backgroundColor: dividerColor }]} />}
       <LinearGradient
         colors={gradient}
         start={{ x: 0, y: 0 }}
@@ -152,7 +155,7 @@ export default function GroupTotalRow({
           </>
         )}
       </LinearGradient>
-      {dividerBottom && <View style={styles.divider} />}
+      {dividerBottom && <View style={[styles.divider, { backgroundColor: dividerColor }]} />}
     </>
   );
 }
@@ -160,7 +163,6 @@ export default function GroupTotalRow({
 const styles = StyleSheet.create({
   divider: {
     height: 1,
-    backgroundColor: "rgba(0,0,0,0.08)",
     marginHorizontal: 4,
     marginBottom: 8,
   },

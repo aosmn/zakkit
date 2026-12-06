@@ -271,7 +271,7 @@ function TabLayoutContent() {
           <TourTarget id="people">
             <PersonSwitcher />
           </TourTarget>
-          <TourTarget id="menu">
+          <TourTarget id={["menu", "backup"]}>
             <Pressable onPress={() => setOptionsVisible(true)} hitSlop={8}>
               <FontAwesome name="bars" size={20} color={chromeText} />
             </Pressable>

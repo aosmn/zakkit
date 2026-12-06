@@ -7,7 +7,7 @@ import { TranslationKey } from "@/constants/translations";
 // Set once the tour has been finished or skipped, so it only auto-starts once
 export const TOUR_DONE_KEY = "@zakkit_tour_done";
 
-export type TourStepId = "prices" | "sections" | "people" | "summary" | "close" | "log" | "menu";
+export type TourStepId = "prices" | "sections" | "people" | "summary" | "close" | "log" | "menu" | "backup";
 
 export interface TourStep {
   id: TourStepId;
@@ -15,16 +15,25 @@ export interface TourStep {
   route: "/" | "/overview" | "/payments";
   titleKey: TranslationKey;
   bodyKey: TranslationKey;
+  // Replaces bodyKey on web, where the wording differs
+  webBodyKey?: TranslationKey;
 }
 
 export const TOUR_STEPS: TourStep[] = [
   { id: "prices", route: "/", titleKey: "tourPricesTitle", bodyKey: "tourPricesBody" },
   { id: "sections", route: "/", titleKey: "tourAssetsTitle", bodyKey: "tourAssetsBody" },
-  { id: "people", route: "/", titleKey: "tourPeopleTitle", bodyKey: "tourPeopleBody" },
   { id: "summary", route: "/overview", titleKey: "tourSummaryTitle", bodyKey: "tourSummaryBody" },
   { id: "close", route: "/overview", titleKey: "tourCloseTitle", bodyKey: "tourCloseBody" },
   { id: "log", route: "/payments", titleKey: "tourLogTitle", bodyKey: "tourLogBody" },
+  { id: "people", route: "/payments", titleKey: "tourPeopleTitle", bodyKey: "tourPeopleBody" },
   { id: "menu", route: "/payments", titleKey: "tourMenuTitle", bodyKey: "tourMenuBody" },
+  {
+    id: "backup",
+    route: "/payments",
+    titleKey: "tourBackupTitle",
+    bodyKey: "tourBackupBody",
+    webBodyKey: "tourBackupBodyWeb",
+  },
 ];
 
 interface TourContextValue {

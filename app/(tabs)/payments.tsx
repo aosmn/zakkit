@@ -2,6 +2,8 @@ import { useThemeColor } from "@/components/Themed";
 import AddPaymentModal from "@/components/payments/AddPaymentModal";
 import PaymentItem from "@/components/payments/PaymentItem";
 import ConfirmDeleteSheet from "@/components/shared/ConfirmDeleteSheet";
+import SelectionBar from "@/components/shared/SelectionBar";
+import { useSelection } from "@/hooks/useSelection";
 import EmptyState from "@/components/shared/EmptyState";
 import GradientButton from "@/components/shared/GradientButton";
 import GroupTotalRow from "@/components/shared/GroupTotalRow";
@@ -11,7 +13,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useZakah } from "@/context/ZakahContext";
 import { ZakahPayment } from "@/types";
 import { formatCurrency } from "@/utils/formatting";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,7 +29,7 @@ function GroupHeader({ label }: { label: string }) {
 }
 
 export default function PaymentsScreen() {
-  const { state, deletePayment, calculation, closedYears } = useZakah();
+  const { state, deletePayments, calculation, closedYears } = useZakah();
   const { t } = useLanguage();
   const { baseCurrency } = state.priceSettings;
   const bg = useThemeColor({}, "background");
@@ -36,7 +38,16 @@ export default function PaymentsScreen() {
 
   const [showModal, setShowModal] = useState(false);
   const [editingPayment, setEditingPayment] = useState<ZakahPayment | undefined>();
-  const [deleteTarget, setDeleteTarget] = useState<ZakahPayment | undefined>();
+  // Long-press a payment to start selecting; delete the selection together
+  const selection = useSelection();
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  useEffect(() => selection.clear(), [state]);
+
+  function deleteSelected() {
+    deletePayments([...selection.selected]);
+    setConfirmBulkDelete(false);
+    selection.clear();
+  }
 
   function openEdit(payment: ZakahPayment) {
     setEditingPayment(payment);
@@ -94,8 +105,10 @@ export default function PaymentsScreen() {
                 <PaymentItem
                   key={item.id}
                   payment={item}
-                  onPress={() => openEdit(item)}
-                  onLongPress={() => setDeleteTarget(item)}
+                  onPress={() => (selection.active ? selection.toggle(item.id) : openEdit(item))}
+                  onLongPress={() => selection.toggle(item.id)}
+                  selectionMode={selection.active}
+                  selected={selection.selected.has(item.id)}
                 />
               ))}
               <GroupTotalRow
@@ -118,8 +131,10 @@ export default function PaymentsScreen() {
                 <PaymentItem
                   key={item.id}
                   payment={item}
-                  onPress={() => openEdit(item)}
-                  onLongPress={() => setDeleteTarget(item)}
+                  onPress={() => (selection.active ? selection.toggle(item.id) : openEdit(item))}
+                  onLongPress={() => selection.toggle(item.id)}
+                  selectionMode={selection.active}
+                  selected={selection.selected.has(item.id)}
                 />
               ))}
               <GroupTotalRow
@@ -140,14 +155,23 @@ export default function PaymentsScreen() {
         onClose={handleClose}
       />
 
+      {selection.active && (
+        <View style={styles.selectionWrap}>
+          <SelectionBar
+            count={selection.selected.size}
+            total={state.payments.length}
+            onSelectAll={() => selection.selectAll(state.payments.map((p) => p.id))}
+            onDelete={() => setConfirmBulkDelete(true)}
+            onCancel={selection.clear}
+          />
+        </View>
+      )}
+
       <ConfirmDeleteSheet
-        visible={!!deleteTarget}
-        itemName={t("paymentItem")}
-        onConfirm={() => {
-          if (deleteTarget) deletePayment(deleteTarget.id);
-          setDeleteTarget(undefined);
-        }}
-        onCancel={() => setDeleteTarget(undefined)}
+        visible={confirmBulkDelete}
+        itemName={t("selectedItems", { n: selection.selected.size })}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmBulkDelete(false)}
       />
     </SafeAreaView>
   );
@@ -155,6 +179,7 @@ export default function PaymentsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  selectionWrap: { position: "absolute", top: 0, left: 0, right: 0, maxWidth: 860, width: "100%", alignSelf: "center" },
   pageWrap: {
     flex: 1,
     maxWidth: 860,

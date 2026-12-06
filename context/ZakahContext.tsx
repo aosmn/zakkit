@@ -50,10 +50,12 @@ interface ZakahContextValue {
   addCurrencyHolding: (data: Omit<CurrencyHolding, 'id'>) => void;
   updateCurrencyHolding: (id: string, data: Omit<CurrencyHolding, 'id'>) => void;
   deleteCurrencyHolding: (id: string) => void;
+  deleteCurrencyHoldings: (ids: string[]) => void;
 
   addMetalHolding: (data: Omit<MetalHolding, 'id'>) => void;
   updateMetalHolding: (id: string, data: Omit<MetalHolding, 'id'>) => void;
   deleteMetalHolding: (id: string) => void;
+  deleteMetalHoldings: (ids: string[]) => void;
 
   updatePriceSettings: (data: Partial<PriceSettings>) => void;
 
@@ -64,6 +66,7 @@ interface ZakahContextValue {
   logPayment: (data: Omit<ZakahPayment, 'id'>) => void;
   updatePayment: (id: string, data: Omit<ZakahPayment, 'id'>) => void;
   deletePayment: (id: string) => void;
+  deletePayments: (ids: string[]) => void;
   importState: (data: ZakahState) => void;
 
   // Zakah years
@@ -145,6 +148,9 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
   const deleteCurrencyHolding = (id: string) =>
     mutatePersonData((d) => ({ ...d, currencyHoldings: d.currencyHoldings.filter((h) => h.id !== id) }));
 
+  const deleteCurrencyHoldings = (ids: string[]) =>
+    mutatePersonData((d) => ({ ...d, currencyHoldings: d.currencyHoldings.filter((h) => !ids.includes(h.id)) }));
+
   // Metal holdings
   const addMetalHolding = (data: Omit<MetalHolding, 'id'>) =>
     mutatePersonData((d) => ({ ...d, metalHoldings: [...d.metalHoldings, { id: generateId(), ...data }] }));
@@ -157,6 +163,9 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
 
   const deleteMetalHolding = (id: string) =>
     mutatePersonData((d) => ({ ...d, metalHoldings: d.metalHoldings.filter((h) => h.id !== id) }));
+
+  const deleteMetalHoldings = (ids: string[]) =>
+    mutatePersonData((d) => ({ ...d, metalHoldings: d.metalHoldings.filter((h) => !ids.includes(h.id)) }));
 
   // Price settings
   const updatePriceSettings = (data: Partial<PriceSettings>) =>
@@ -187,6 +196,9 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
 
   const deletePayment = (id: string) =>
     mutatePersonData((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }));
+
+  const deletePayments = (ids: string[]) =>
+    mutatePersonData((d) => ({ ...d, payments: d.payments.filter((p) => !ids.includes(p.id)) }));
 
   // Zakah years
   const closedYears = state.closedYears ?? [];
@@ -290,9 +302,11 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
         addCurrencyHolding,
         updateCurrencyHolding,
         deleteCurrencyHolding,
+        deleteCurrencyHoldings,
         addMetalHolding,
         updateMetalHolding,
         deleteMetalHolding,
+        deleteMetalHoldings,
         updatePriceSettings,
         addExchangeRate,
         updateExchangeRate,
@@ -300,6 +314,7 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
         logPayment,
         updatePayment,
         deletePayment,
+        deletePayments,
         importState,
         closedYears,
         closeYearBlocker,

@@ -18,9 +18,19 @@ interface Props {
   holding: CurrencyHolding;
   onPress: () => void;
   onDelete: () => void;
+  onLongPress?: () => void;
+  selectionMode?: boolean;
+  selected?: boolean;
 }
 
-export default function CurrencyItem({ holding, onPress, onDelete }: Props) {
+export default function CurrencyItem({
+  holding,
+  onPress,
+  onDelete,
+  onLongPress,
+  selectionMode,
+  selected,
+}: Props) {
   const { state } = useZakah();
   const { baseCurrency } = state.priceSettings;
 
@@ -45,6 +55,9 @@ export default function CurrencyItem({ holding, onPress, onDelete }: Props) {
       onDelete={onDelete}
       stripColors={gradient}
       onPress={onPress}
+      onLongPress={onLongPress}
+      selectionMode={selectionMode}
+      selected={selected}
     />
   );
 }

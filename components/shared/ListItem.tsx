@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/components/Themed";
+import { useColorScheme } from "@/components/useColorScheme";
 import { useLanguage } from "@/context/LanguageContext";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,6 +15,8 @@ import {
 } from "react-native";
 
 const VERTICAL_BREAKPOINT = 400;
+// Checked checkbox: deep teal, readable white tick in both themes
+const SELECTED = "#0E7490";
 
 interface ListItemProps {
   // Optional leading icon badge (44×44 gradient square)
@@ -43,6 +46,10 @@ interface ListItemProps {
   // Interaction
   onPress: () => void;
   onLongPress?: () => void;
+
+  // Multi-select: shows a checkbox and hides the delete icon
+  selectionMode?: boolean;
+  selected?: boolean;
 }
 
 export default function ListItem({
@@ -59,6 +66,8 @@ export default function ListItem({
   vertical,
   onPress,
   onLongPress,
+  selectionMode = false,
+  selected = false,
 }: ListItemProps) {
   const { width } = useWindowDimensions();
   const isVertical = vertical ?? width < VERTICAL_BREAKPOINT;
@@ -71,6 +80,22 @@ export default function ListItem({
   const text = useThemeColor({}, "text");
   const muted = useThemeColor({}, "muted");
   const danger = useThemeColor({}, "danger");
+  // Hairline that stays visible on dark cards
+  const dividerColor = useColorScheme() === "dark" ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.08)";
+  const tint = useThemeColor({}, "tint");
+  // Trash icon is replaced by the checkbox while selecting
+  if (selectionMode) onDelete = undefined;
+
+  const checkbox = selectionMode ? (
+    <View
+      style={[
+        styles.checkbox,
+        selected ? { backgroundColor: SELECTED, borderColor: SELECTED } : { borderColor: muted },
+      ]}
+    >
+      {selected && <Feather name="check" size={16} color="#fff" />}
+    </View>
+  ) : null;
 
   const [hovered, setHovered] = useState(false);
   const hoverAnim = useRef(new Animated.Value(0)).current;
@@ -137,12 +162,15 @@ export default function ListItem({
             }),
           transform: [{ translateY }],
         },
+        selected && { borderColor: tint, borderWidth: 2 },
       ]}
     >
       <Pressable
         style={[styles.pressable, { backgroundColor: card }]}
         onPress={onPress}
         onLongPress={onLongPress}
+        accessibilityRole={selectionMode ? "checkbox" : "button"}
+        accessibilityState={selectionMode ? { checked: selected } : undefined}
         onHoverIn={onHoverIn}
         onHoverOut={onHoverOut}
       >
@@ -151,6 +179,7 @@ export default function ListItem({
           <View>
             {/* Top: icon + start column */}
             <View style={[styles.row, styles.rowCompact]}>
+              {checkbox}
               {icon && (
                 <LinearGradient
                   colors={icon.gradient}
@@ -215,7 +244,7 @@ export default function ListItem({
               )}
             </View>
             {/* Bottom: value + delete */}
-            {<View style={styles.divider} />}
+            {<View style={[styles.divider, { backgroundColor: dividerColor }]} />}
 
             {(midEnd != null || onDelete != null) && (
               <View
@@ -250,6 +279,7 @@ export default function ListItem({
         ) : (
           // ── Horizontal layout (default) ──────────────────────────────────
           <View style={[styles.row]}>
+            {checkbox}
             {/* Icon badge */}
             {icon && (
               <LinearGradient
@@ -387,7 +417,6 @@ export default function ListItem({
 const styles = StyleSheet.create({
   divider: {
     height: 1,
-    backgroundColor: "rgba(0,0,0,0.08)",
     marginHorizontal: 4,
     marginBottom: 8,
   },
@@ -412,6 +441,16 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   rowRTL: { flexDirection: "row-reverse" },
+  checkbox: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
+    flexShrink: 0,
+  },
   startCol: { flex: 1, justifyContent: "center", gap: 3 },
   endCol: { flex: 1, alignItems: "flex-end" },
   // Vertical layout

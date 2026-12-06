@@ -9,9 +9,17 @@ interface Props {
   payment: ZakahPayment;
   onPress: () => void;
   onLongPress: () => void;
+  selectionMode?: boolean;
+  selected?: boolean;
 }
 
-export default function PaymentItem({ payment, onPress, onLongPress }: Props) {
+export default function PaymentItem({
+  payment,
+  onPress,
+  onLongPress,
+  selectionMode,
+  selected,
+}: Props) {
   const { t, lang } = useLanguage();
   const isPending = payment.status === "pending";
   const tint = useThemeColor({}, "tint");
@@ -26,6 +34,8 @@ export default function PaymentItem({ payment, onPress, onLongPress }: Props) {
       accentColor={isPending ? amber : tint}
       onPress={onPress}
       onLongPress={onLongPress}
+      selectionMode={selectionMode}
+      selected={selected}
     />
   );
 }

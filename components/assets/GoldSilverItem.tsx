@@ -13,9 +13,19 @@ interface Props {
   holding: MetalHolding;
   onPress: () => void;
   onDelete: () => void;
+  onLongPress?: () => void;
+  selectionMode?: boolean;
+  selected?: boolean;
 }
 
-export default function GoldSilverItem({ holding, onPress, onDelete }: Props) {
+export default function GoldSilverItem({
+  holding,
+  onPress,
+  onDelete,
+  onLongPress,
+  selectionMode,
+  selected,
+}: Props) {
   const { state } = useZakah();
   const { lang } = useLanguage();
   const isDark = useColorScheme() === "dark";
@@ -53,6 +63,9 @@ export default function GoldSilverItem({ holding, onPress, onDelete }: Props) {
       onDelete={onDelete}
       stripColors={gradient}
       onPress={onPress}
+      onLongPress={onLongPress}
+      selectionMode={selectionMode}
+      selected={selected}
     />
   );
 }
