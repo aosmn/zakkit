@@ -46,7 +46,7 @@ interface Props {
 }
 
 export default function OptionsSheet({ visible, onClose }: Props) {
-  const { state, importState, importAppData } = useZakah();
+  const { appData, importState, importAppData } = useZakah();
   const { lang, setLang, t } = useLanguage();
   const { toggleTheme } = useThemeToggle();
   const tour = useTour();
@@ -77,7 +77,8 @@ export default function OptionsSheet({ visible, onClose }: Props) {
 
   async function handleExport() {
     try {
-      const json = JSON.stringify(state, null, 2);
+      // All people, not just the one being viewed
+      const json = JSON.stringify(appData, null, 2);
       const fileName = `zakkit-backup-${todayString()}.json`;
       if (Platform.OS === "web") {
         const blob = new Blob([json], { type: "application/json" });

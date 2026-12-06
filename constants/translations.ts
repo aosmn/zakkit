@@ -173,7 +173,7 @@ export const en = {
   // Backup & Restore (OptionsSheet)
   backupRestore: "Backup & Restore",
   backupDesc:
-    "Save your data to a file to back it up or transfer it to another device.",
+    "Save everyone's data, including assets, payments, past years and prices, to a file to back it up or move it to another device.",
   exportBtn: "Back Up",
   importBtn: "Restore",
   replaceBtn: "Replace",
@@ -445,7 +445,7 @@ export const ar: typeof en = {
 
   // Backup & Restore (OptionsSheet)
   backupRestore: "النسخ الاحتياطي والاستعادة",
-  backupDesc: "احفظ بياناتك في ملف لأخذ نسخة احتياطية أو نقلها إلى جهاز آخر.",
+  backupDesc: "احفظ بيانات جميع الأشخاص، من أصول ومدفوعات وأعوام سابقة وأسعار، في ملف لأخذ نسخة احتياطية أو نقلها إلى جهاز آخر.",
   exportBtn: "نسخ احتياطي",
   importBtn: "استعادة",
   replaceBtn: "استبدال",

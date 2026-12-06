@@ -83,6 +83,8 @@ interface ZakahContextValue {
   renamePerson: (id: string, name: string) => void;
   deletePerson: (id: string) => void;
   importAppData: (data: StoredAppData) => void;
+  // Everything, for backups: all people plus shared prices and rates
+  appData: StoredAppData;
 }
 
 const ZakahContext = createContext<ZakahContextValue | null>(null);
@@ -297,6 +299,7 @@ export function ZakahProvider({ children }: { children: React.ReactNode }) {
     <ZakahContext.Provider
       value={{
         state,
+        appData,
         calculation,
         isLoaded,
         addCurrencyHolding,
