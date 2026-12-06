@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, ViewStyle, TextStyle } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient';
 import { G } from '@/constants/Gradients';
 
-export const GRADIENT_TEAL = G.teal;
+// Default for every primary button, so they all share one colour
+export const GRADIENT_TEAL = G.tealCyan;
 export const GRADIENT_DANGER = G.danger;
 
 type Props = {
