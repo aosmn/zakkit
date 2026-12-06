@@ -193,6 +193,11 @@ AsyncStorage keys: `@zakah_calculator_v2`, `@zakah_calculator_v1` (legacy), `@za
 - Web: every push to `main` builds the web app and publishes it with GitHub Pages (`.github/workflows/deploy.yml`) at **https://zakkit.aosmn.com** (CNAME `zakkit` → `aosmn.github.io` in GoDaddy DNS)
 - Privacy policy: `public/privacy-policy.html`, served at https://zakkit.aosmn.com/privacy-policy
 - Play Store listing text, titles and release notes (EN + AR): `docs/Zakkit.md`
+- Logo: original artwork `assets/images/logo-full.png` (symbol + "zakkit" wordmark, transparent). Generated from it:
+  - `icon.png` and `assets/store/play-icon-512.png`: symbol only on white (also used in the header and intro screen)
+  - `adaptive-icon.png`: symbol only, sized to fit Android's safe circle; adaptive and splash backgrounds are `#FFFFFF`
+  - `favicon.png`: symbol only, transparent
+  - `splash-icon.png`: full logo with wordmark
 
 ---
 
